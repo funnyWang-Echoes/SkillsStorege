@@ -36,14 +36,21 @@ def load_env_file(path: Path) -> dict[str, str]:
 
 
 def get_token(env_path: Path, token_env: str) -> str:
-    """从进程环境或 .env 文件读取 MinerU API token。"""
-    token = os.environ.get(token_env)
-    if token:
-        return token
-    token = load_env_file(env_path).get(token_env, "")
-    if not token:
-        raise RuntimeError(f"MinerU token not found: set {token_env} or provide --env {env_path}")
-    return token
+    """从进程环境或 .env 文件读取 MinerU API token，自动探测常见 key 名。"""
+    candidate_keys = [token_env, "minerU_APIKEY", "minerU_API", "MINERU_API", "MINERU_APIKEY"]
+    for key in candidate_keys:
+        token = os.environ.get(key)
+        if token:
+            return token
+    env_values = load_env_file(env_path)
+    for key in candidate_keys:
+        token = env_values.get(key, "")
+        if token:
+            return token
+    raise RuntimeError(
+        f"MinerU token not found. Tried: {', '.join(candidate_keys)}. "
+        f"Set one of them in the environment or .env file at {env_path}."
+    )
 
 
 def request_json(method: str, url: str, token: str, payload: dict[str, Any] | None = None) -> dict[str, Any]:
@@ -120,10 +127,49 @@ def poll_batch(token: str, batch_id: str, file_name: str, interval: float, timeo
     raise TimeoutError(f"Timed out waiting for MinerU batch {batch_id}")
 
 
-def download_file(url: str, destination: Path) -> None:
-    """下载解析结果 zip。"""
-    with urllib.request.urlopen(url, timeout=180) as response:
-        destination.write_bytes(response.read())
+def download_file(url: str, destination: Path, max_retries: int = 3) -> None:
+    """下载解析结果 zip，带重试和 Node.js fallback。"""
+    last_error = None
+    for attempt in range(max_retries):
+        try:
+            with urllib.request.urlopen(url, timeout=120) as response:
+                destination.write_bytes(response.read())
+            return
+        except Exception as exc:
+            last_error = exc
+            print(f"download attempt {attempt + 1}/{max_retries} failed: {exc}", flush=True)
+            if attempt < max_retries - 1:
+                time.sleep(3)
+
+    print("Python urllib download failed, trying Node.js fallback...", flush=True)
+    try:
+        import subprocess
+        result = subprocess.run(
+            ["node", "-e", f"""
+const fs = require('fs');
+const https = require('https');
+const file = fs.createWriteStream({str(destination)!r});
+const req = https.get({url!r}, {{rejectUnauthorized: false, timeout: 60000}}, (res) => {{
+  if (res.statusCode !== 200) {{ process.exit(1); }}
+  res.pipe(file);
+  file.on('finish', () => {{ file.close(); }});
+}});
+req.on('error', () => process.exit(1));
+req.on('timeout', () => {{ req.destroy(); process.exit(1); }});
+"""],
+            capture_output=True,
+            timeout=120,
+        )
+        if result.returncode == 0 and destination.exists() and destination.stat().st_size > 0:
+            print(f"Node.js fallback succeeded ({destination.stat().st_size} bytes)", flush=True)
+            return
+        last_error = RuntimeError(f"Node.js fallback failed: exit code {result.returncode}")
+    except FileNotFoundError:
+        last_error = RuntimeError("Node.js not found for download fallback")
+    except Exception as exc:
+        last_error = exc
+
+    raise RuntimeError(f"Download failed after {max_retries} retries and Node.js fallback: {last_error}")
 
 
 def find_first(root: Path, names: tuple[str, ...], suffix: str | None = None) -> Path | None:
