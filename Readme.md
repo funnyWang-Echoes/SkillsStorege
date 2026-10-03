@@ -38,12 +38,24 @@ other-Skills/
   khazix-writer/
   neat-freak/
   ppt-master/
+  research-vault-ingest-orchestrator/
+  research-vault-knowledge-maintainer/
+  research-vault-literature-retrieval/
   storage-analyzer/
   web-design-engineer/
   web-video-presentation/
   video-shotcraft/
   xiaohongshu-skills/
+  zotero-analytical-writer/
+  zotero-collection-manager/
+  zotero-data-fetcher/
+  zotero-fulltext-archiver/
+templates/                   # 共享模板（ResearchVault 导入时复制进用户的 Vault/模板/）
+tools/                       # 共享 Python 工具（只读 fetch、校验器、MinerU runner、vault 初始化）
+config.example.toml          # ResearchVault 本地配置样例（真实 config.toml 已被 .gitignore）
 ```
+
+`templates/`、`tools/`、`config.example.toml` 不是 Skill 目录（不含 `SKILL.md`），是 `research-vault-*` 与 `zotero-*` 这 7 个 Skill 的**共享运行时依赖**：Skill 正文用 `../../templates/`、`tools/xxx.py` 这类相对路径引用它们，因此必须与 `other-Skills/` 处于同一层，不能拆到各自的 Skill 目录里。详见下面「ResearchVault 系列」一节。
 
 上面的结构树只列本体已入库的目录。`archify`（按需拉取）与 `grill-me` / `grilling`（来源待确认）都不入库，因此不出现在结构树里，只在「登记未入库的 Skill」一节登记。
 
@@ -77,6 +89,41 @@ other-Skills/
 | `xhs-knowledge-skill` | xhs-knowledge：把小红书收藏页笔记批量采集并整理成可直接拖入 Obsidian / Typora / VS Code / Logseq / Joplin 的结构化 MD 文档。支持图文 + 视频笔记（视频不下载，但 MD 保留源链接）；图片下载到本地并以标准 Markdown 语法引用；4 类模板（paper / skill / project / blog）由子代理读图 OCR 后分类渲染。 | 自有维护版本（`chrome_launcher.py` / `cdp_publish.py` / `feed_explorer.py` 衍生自 `Angin/Post-to-xhs`；业务脚本 export_collection / fetch_note_detail / download_images / render_markdown / transcode_for_ocr 为本仓库自研）。SKILL.md frontmatter `metadata.source` 自述为「本仓库自研（基于 Angin/Post-to-xhs CDP 流程裁剪）」。 | 较可用；已在多轮 retest（v3/v4/v5 + `retest_2026-08-09`）中验证导出、详情抓取、图片下载、OCR 转码、4 类渲染均工作。**风控风险**：自动化抓取可能被限流/封号，建议只用测试号、慢节奏（≥1.5s/条）；视频不下载（sign 时效），评论不抓。需 Python 3.10+、Chrome、CDP 9222；可选 `python-magic-bin`（Windows fallback）。 |
 
 ## 他人 / 外部 Skills
+
+### ResearchVault 系列（同一来源，7 个 Skill + 共享 templates/tools）
+
+来源：[cheneternity/Zotero-Analytical-Workflow-Skills](https://github.com/cheneternity/Zotero-Analytical-Workflow-Skills)，2026-10-02 入库（拉取时上游 `main` HEAD，634 stars / 46 forks / 23 commits）。**License：上游仓库没有 LICENSE 文件**，README 也未声明许可，按「未声明许可」处理：可用于本地个人使用，二次分发前需向作者确认。
+
+**它是什么**：一套「Zotero → MinerU 全文 → 精读笔记 → 跨论文知识层 → 文献检索」的完整流水线，由一个编排 Skill 串起 6 个专职 Skill。约定一套固定 Vault 布局：`01knowledge/`（知识层）、`02vault/`（精读笔记）、`03fulltext/`（MinerU 全文）、`模板/`。身份主键固定为 `zotero_key`（父条目）+ `pdf_key`（PDF 附件），标题只用于人工核对。
+
+| Skill | 作用 | 可用程度 |
+|---|---|---|
+| `research-vault-ingest-orchestrator` | 单篇论文导入的**控制面**：状态检查 → Zotero 身份 → 全文门 → 笔记门 → 成对校验 → 知识决策 → 最终校验 → 追加日志。按最小动作决策表判断 `ALREADY_COMPLETE` / 只补全文 / 只补笔记 / 只做知识决策。 | 外部可用；纯编排，不含工具代码。带 5 个 reference（pipeline / ingest-gates / validation-contract / workflow-states / system-architecture）。 |
+| `research-vault-knowledge-maintainer` | 维护跨论文知识层：主题 / 概念 / 方法 / 关系 / 争议 / 综合 六类页，冻结 schema、claim/gap sidecar、页面创建门、覆盖率账本。 | 外部可用；是本包里**约束最重**的一个（17217 B SKILL.md + 2 reference + 1 个可跑校验器）。强约束「Knowledge 页不能自己当证据」「禁止 phantom note」。 |
+| `research-vault-literature-retrieval` | 文献问答的默认检索路径：**先笔记、后定向全文、最后才回 PDF 验证**；`基于当前 ResearchVault 项目文件检索` 触发严格模式；综述型问题有 paper-level 候选池状态机（最低 15 篇 / 默认 20 篇）。 | 外部可用；逻辑最完整的一个。含 5 个逻辑测试用例，可直接当验收标准。 |
+| `zotero-data-fetcher` | 取一篇 Zotero 条目的元数据 / 附件 / 标注 / 全文缓存；优先 Zotero connector，无 connector 时回退 `tools/zotero_readonly_fetch.py`。 | 外部可用；回退脚本用 SQLite `mode=ro` + `PRAGMA query_only`，**只读**，本机实测可跑（Zotero 开着时 DB 被锁属预期的保护行为，不是缺陷）。 |
+| `zotero-analytical-writer` | 写单篇精读笔记，固定章节序：基本信息 → 一句话摘要 → 研究对象 → 研究方法（方法概述 / 方法分析）→ 数据来源 → 研究结论 → 关联精读笔记 → 我的判断。新笔记只写 `02vault/<collection>/<paper>.md`。 | 外部可用；模板 fallback 为 `../../templates/论文精读模板.md`。**注意其强制章节序与用户现有笔记结构不同**，见下「适配要点」。 |
+| `zotero-fulltext-archiver` | 用 MinerU 把 PDF 转成 `03fulltext/<collection>/<zotero_key>.md`，图片归到 `images/<zotero_key>/`，记 PDF 的 SHA-256，页码映射未知时写 `page_mapping: unknown`。 | 外部可用；**依赖 MinerU**，本机当前未安装 → 该阶段只能停在 `FULLTEXT_DEFERRED`，其余阶段不受影响。 |
+| `zotero-collection-manager` | 批量 / 小批量调度器，带状态模型（`COMPLETE` / `PARTIAL_FULLTEXT_MISSING` / `PARTIAL_NOTE_MISSING` / `IMAGES_INVALID` / `PDF_NOT_FOUND` / `MINERU_FAILED` / `KEY_CONFLICT` / `PERMANENTLY_IGNORED`）。 | 外部可用；与 orchestrator 共用同一套身份与增量规则。 |
+
+**入库形态（与常规单 Skill 不同，需注意）**：这套包不是「一个目录一个 SKILL.md」的形态。7 个 Skill 本体放在 `other-Skills/<name>/`，而它们**共用**的 `templates/`（论文精读模板 + 6 个知识库模板）、`tools/`（5 个 Python 工具）、`config.example.toml` 放在**仓库根**——因为 Skill 正文用 `../../templates/`、`tools/xxx.py` 这类相对路径引用它们，只有保持 `other-Skills/` 同层才能解析。已程序化核验：全部相对链接 0 断链。
+
+**入库时的适配改动**：
+
+- `tools/check_environment.py` 第 45 行原本硬编码上游布局 `skills/<name>/scripts/...`，改为 `other-Skills/<name>/scripts/...`；否则该检查项恒为 FAIL。
+- 剥离了 `tests/test_portability.py`（274 行）与 `tools/check_retrieval_sync.py`：两者都断言上游 `skills/` 目录结构（`sys.path.insert(... skills/research-vault-.../scripts)`、`ROOT / "skills/..."`），扁平入库后必然 ImportError / 断言失败；它们属于上游 CI 与 release 同步资产，不是 Skill 运行所需。
+- 其余剥离：`.github/`、`INSTALL.md`、`README.md`（上游宣传/安装说明）、`config.example.toml` 之外的配置样例、`.gitignore`。
+- `.gitignore` 增补 `config.toml` 与 `.venv/`：`init_vault.py` 会生成含本机绝对路径的 `config.toml`，不能提交。
+
+**适配要点（本机现状，2026-10-02）**：
+
+- **模板字段高度兼容**：仓库的 `templates/论文精读模板.md` 与用户现有模板（`E:\DocumentMark\笔记一号\模板\Zotero笔记模板.md`）用的是同一套 Dataview 内联字段（`theme` / `study_area` / `data_source` / `methodology` / `core_variable` / `key_finding` / `relevance`），`zotero-analytical-writer` 的写入契约能直接落在用户已有字段上，这部分是净增益。
+- **Vault 布局不匹配**：本包要求 `01knowledge/`、`02vault/`、`03fulltext/`、`模板/` 四件套；用户实际 vault（`E:\DocumentMark\笔记一号`）用的是 `论文笔记/`（笔记）+ `学习笔记/` + `项目笔记/`，且只在 `模板/` 上有交集。直接用会新建一套平行目录。**可行路径**：要么按它的布局初始化一个新 vault，要么在使用时明确告知 Skill 用户的实际目录（Skill 支持「从用户明确指定的 Vault 解析」和 legacy 目录只读）。
+- **强制章节序与现有笔记不同**：`zotero-analytical-writer` 要求「研究对象 → 研究方法 → 数据来源 → 研究结论 → 关联精读笔记 → 我的判断」；用户 MPSI 笔记实际有「精读卡片 / 摘要 / 关键数据与图示 / 我的笔记」等块。让该 Skill 重写现有笔记会改变结构。
+- **依赖**：Python 3.11+（本机 3.12.6，满足）、Zotero 桌面版、MinerU（**未安装**，仅影响全文归档阶段）、ripgrep（本机已有）、`rg`/Obsidian/Dataview 均可选。
+- **验证记录**：`python tools/init_vault.py` 端到端可跑（生成 9 个目录 + 7 个模板 + config）；`check_environment.py` 在配置齐全时 `RESULT: PASS (0 failures)`；`validate_research_vault_literature_links.py` 与 `validate_research_vault_knowledge.py` 在空 vault 与放入用户真实 MPSI 笔记后均 `RESULT: PASS`（`1 notes, 0 errors`）。
+
+### 其他外部 Skill
 
 | Skill | 作用 | 来源 | 可用程度 |
 |---|---|---|---|
@@ -139,6 +186,8 @@ other-Skills/
 - `khazix-skills/`：来源为 [KKKKhazix/khazix-skills](https://github.com/KKKKhazix/khazix-skills)，只保留其中 `aihot`、`hv-analysis`、`khazix-writer`、`neat-freak`、`storage-analyzer` 到 `other-Skills/`。
 - `garden-skills/`：来源为 [ConardLi/garden-skills](https://github.com/ConardLi/garden-skills)，只保留其中 `beautiful-article`、`gpt-image-2`、`kb-retriever`、`web-design-engineer`、`web-video-presentation` 到 `other-Skills/`。
 
+- `cheneternity/Zotero-Analytical-Workflow-Skills`：来源为 [cheneternity/Zotero-Analytical-Workflow-Skills](https://github.com/cheneternity/Zotero-Analytical-Workflow-Skills)；**上游无 LICENSE 文件**。真实 Skill 位于 `skills/<name>/`（共 7 个），只保留这 7 个子目录到 `other-Skills/<name>/`；`templates/`、`tools/` 是这 7 个 Skill 的共享运行时依赖（正文用 `../../templates/`、`tools/` 相对路径引用），因此保留到**仓库根**而非任一 Skill 目录内。已剥离：`.github/`（CI）、`INSTALL.md`、`README.md`（上游安装与宣传说明）、上游 `.gitignore`、`tests/test_portability.py`（274 行，断言上游 `skills/` 布局，扁平入库后必失败）、`tools/check_retrieval_sync.py`（同样是上游 release 同步资产）。`config.example.toml` 保留在根，作为 `tools/init_vault.py` 生成 `config.toml` 的模板。
+
 ## 外部来源刷新记录
 
 | 日期 | 来源 | 拉取 commit | 入库内容 |
@@ -153,6 +202,7 @@ other-Skills/
 | 2026-08-26 | [KKKKhazix/khazix-skills](https://github.com/KKKKhazix/khazix-skills) | `7a5c493`（HEAD） | `neat-freak` 升至 v3.0（+evals/ 11 fixture、`references/{governance,verification}.md`、`scripts/audit-inventory.sh`）、`aihot` 升至 v1.5.4（+`README.md`/`LICENSE`/`install.sh`/`manifest.sha256`/`references/{api,errors,sync}.md`、`agents/openai.yaml`，frontmatter 加 `metadata.version`） |
 | 2026-08-26 | [ConardLi/garden-skills](https://github.com/ConardLi/garden-skills) | `aaf9a82`（HEAD） | `web-design-engineer` 升至 v1.3.0（manifest 1.2.2 → 1.3.0；+`agents/openai.yaml`；`references/` 增 5 个文档：block-library / browser-acceptance / design-calibration / failure-patterns / redesign-protocol） |
 | 2026-08-26 | [Vincentwei1021/video-shotcraft](https://github.com/Vincentwei1021/video-shotcraft)；Apache-2.0 | `d9ffa6d3`（HEAD） | `video-shotcraft` 同步到上游 HEAD；新增 `demos/` 镜头参考实现、`gallery/` 海报与源、`jianying-export/` 剪映工程导出（5 文件）、`assets/lib/ClipCard.tsx`、`assets/scripts/smoke-render-demos.py`、`package.json`/`package-lock.json`；副本 ~53M / 889 文件（已排除上游 `.git/` 184M） |
+| 2026-10-02 | [cheneternity/Zotero-Analytical-Workflow-Skills](https://github.com/cheneternity/Zotero-Analytical-Workflow-Skills)；**无 LICENSE 文件**（README 未声明许可） | `6b3202cfb74b9221c3b8048b1dab99e0a294a496`（2026-09-30，`Merge pull request #4 from cheneternity/fix/portable-public-release`） | 7 个 Skill 入 `other-Skills/`（`research-vault-{ingest-orchestrator,knowledge-maintainer,literature-retrieval}`、`zotero-{analytical-writer,collection-manager,data-fetcher,fulltext-archiver}`）+ 共享 `templates/`、`tools/`、`config.example.toml` 入仓库根；剥离 `.github/`、`INSTALL.md`、`README.md`、上游 `.gitignore`、`tests/`、`tools/check_retrieval_sync.py` |
 | 2026-08-26 | [hugohe3/ppt-master](https://github.com/hugohe3/ppt-master)；MIT；作者 `hugohe3` | `ebd74d1f`（HEAD，v5.0.0） | `ppt-master` 全目录同步到上游 `skills/ppt-master/` 子目录；**架构级重写**：v2 串行 pipeline（542 行 SKILL.md）→ v5 路由式（79 行 + `workflows/routing.md` + `profiles/` + `stages/` + `governance/`）；新增 `scripts/attribution_guard.py`（SKILL.md 第 2 步硬性 gate）、15 个 references、5 类新模板（styles/decks/scaffolds/schemas/sounds）、6 个 brand；副本 ~95M / 12,925 文件（仅拷贝 Skill 子目录，未拷上游仓库根） |
 
 ## 后续待办
