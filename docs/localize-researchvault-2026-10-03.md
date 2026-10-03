@@ -40,6 +40,14 @@
 - runner 全量转换实测见上。
 - `py_compile` 全部工具通过。
 
+## 首次真实单篇 ingest（2026-10-03，MPSI）
+
+- **上游脚本 bug 修复**：`tools/zotero_readonly_fetch.py:71` 的附件查询 `SELECT a.key ... FROM items i JOIN itemAttachments a USING(itemID)` 在 Zotero 7 schema 上必然抛 `no such column: a.key`（key 在 `items` 表，不在 `itemAttachments`）。改为 `JOIN items i ON i.itemID = a.itemID` 取 `i.key`。修复后 `--key E477MS92` 完整返回身份/收藏夹/附件字段。
+- **源 PDF 修复**：查明附件 `9RH9NS8J` 是**链接型附件**（path=`attachments:_originals/MPSI_....pdf`，基目录 `E:\MyWorkSpace\PaperSpace`），链接目标即机翻版。已把 arXiv 2412.07222 英文原版（18 页，4.77MB，sha256 `053bc476...`）写入同一路径，机翻版保留为同目录 `... - 中文机翻版.pdf`。**数据库零写入**。
+- **最小闭环实测**：fetch（脚本）→ fulltext（`run_pymupdf_markdown.py`：18 页 11 图 0 缺失，无 source_warning）→ 归档 `论文全文/01 图像超分辨率 SR/E477MS92.md`（含 pdf_sha256）→ 笔记加法式补 `zotero_key`/`pdf_key`/`fulltext_path` + 全文链接 → `validate_research_vault_literature_links.py` PASS（1 fulltext, 0 errors）。
+- **证据核对**：笔记中 ×4 DAT/MPSI 全行数字（26.64/26.71 等）与 ×2 Manga109（DAT 39.49 > MPSI 39.47）在英文原版全文中逐项命中。
+- 注意：Zotero 重启后该附件即显示英文版；`.zotero-ft-cache` 内仍是旧机翻缓存，待 Zotero 重建全文索引后自愈。
+
 ## 已知边界与遗留
 
 - **源 PDF 卫生问题（最重要遗留）**：MPSI 的 Zotero 附件 `9RH9NS8J` 存储目录里已无 PDF 文件，`.zotero-ft-cache` 与 `_originals` 副本都是 **GPT-Academic 机翻版**（glm-4-air）。英文原版（arXiv:2412.07222）需拉回 Zotero 后才能做正式全文归档；其余论文入库前同样应确认是原版。runner 的 `source_warning` 是防线，但根治靠补原版。

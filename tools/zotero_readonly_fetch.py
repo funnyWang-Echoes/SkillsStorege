@@ -68,7 +68,7 @@ def main() -> int:
             except sqlite3.OperationalError:
                 creators = []
         collections = [r[0] for r in db.execute("SELECT c.collectionName FROM collectionItems ci JOIN collections c ON c.collectionID=ci.collectionID WHERE ci.itemID=?", (item_id,))]
-        attachments = db.execute("SELECT a.itemID, a.key, a.path, a.contentType FROM items i JOIN itemAttachments a USING(itemID) WHERE a.parentItemID=?", (item_id,)).fetchall()
+        attachments = db.execute("SELECT a.itemID, i.key AS key, a.path, a.contentType FROM itemAttachments a JOIN items i ON i.itemID = a.itemID WHERE a.parentItemID=?", (item_id,)).fetchall()
         pdfs = []
         for attachment in attachments:
             path_value = attachment["path"] or ""
