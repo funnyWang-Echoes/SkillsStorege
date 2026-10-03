@@ -7,11 +7,13 @@ description: "使用 Zotero metadata、批注和可访问的全文证据，按�
 
 ## Canonical template
 
-Resolve `vault_root` from the user-specified Vault or the current agent workspace that contains the target Note. For every Note creation or content update, first read the current Vault's own 精读模板 when it exists. Otherwise use the bundled fallback at `../../templates/论文精读模板.md`. The selected template is the structural authority for this task. Start a new Note from it; update an existing Note in place rather than introducing a parallel structure. All output paths must be real paths relative to `vault_root`, never machine-specific examples.
+Resolve `vault_root` from the user-specified Vault or the current agent workspace that contains the target Note. For every Note creation or content update, first read the current Vault's own 精读模板 when it exists. Otherwise use the bundled fallback at `D:/SkillsStorege/templates/论文精读模板.md`. The selected template is the structural authority for this task. Start a new Note from it; update an existing Note in place rather than introducing a parallel structure. All output paths must be real paths relative to `vault_root`, never machine-specific examples.
 
-Keep the visible section order exactly as follows:
+When the bundled fallback is the structural authority, keep the visible section order exactly as follows:
 
 `基本信息 → 一句话摘要 → 研究对象 → 研究方法（方法概述 → 方法分析） → 数据来源 → 研究结论 → 关联精读笔记 → 我的判断`
+
+When the active Vault's own 精读模板 is the authority, follow that template's visible section order and field placement instead; never reshape a Vault-template note into the fallback order.
 
 Keep the template's table, field labels, heading levels, and frontmatter fields. Replace every retained placeholder with verified content; remove unused optional formula blocks, surplus finding/quote pairs, and placeholder related-note links. Do not add legacy headings such as `研究对象与问题`, `整体流程`, `数据与证据定位`, `局限与后续问题`, or `Zotero信息`. Put limitations only in `方法局限`、`数据局限` and `我的判断`.
 
@@ -38,7 +40,7 @@ When a later Knowledge task asks for “all papers”, the Knowledge Maintainer 
 
 ## Frontmatter 与稳定身份
 
-Keep the template frontmatter (`title`、`aliases`、`tags`、`created`、`source`、`author`、`year`、`theme`、`study_area`、`data_source`、`methodology`、`core_variable`、`key_finding`、`relevance`) and replace its placeholders with verified values. Add the following identity and navigation fields after the template fields when the values are known:
+Keep the selected template's frontmatter fields and replace placeholders with verified values. The fallback carries `theme`、`study_area`、`data_source`、`methodology`、`core_variable`、`key_finding`、`relevance` in frontmatter; a Vault template may instead carry them as Dataview inline `[key:: value]` fields in the body. Both placements are machine-readable — preserve whichever the selected template uses. Add the following identity and navigation fields after the template fields when the values are known:
 
 ```yaml
 type: literature-note
@@ -46,11 +48,11 @@ zotero_key: "Q22PFLNV"
 pdf_key: "4RMSR7ZR"
 doi: "..."
 collection: "创新经济地理"
-note_path: "02vault/创新经济地理/论文标题.md"
-fulltext_path: "03fulltext/创新经济地理/Q22PFLNV.md"
+note_path: "论文笔记/创新经济地理/论文标题.md"
+fulltext_path: "论文全文/创新经济地理/Q22PFLNV.md"
 ```
 
-New Analytical Notes are written only to `02vault/<collection>/<paper>.md`; new Fulltext records are written only to `03fulltext/<collection>/<zotero_key>.md`. Historical `note/` and `论文库/` files may be read during migration, but are never destinations for new files. Historical `fulltext/` links may be resolved as a read fallback; normalize a path only when updating that same Note.
+New Analytical Notes are written only to `论文笔记/<collection>/<paper>.md`; new Fulltext records are written only to `论文全文/<collection>/<zotero_key>.md`. Historical `note/` and `论文库/` files may be read during migration, but are never destinations for new files. Historical `fulltext/` links may be resolved as a read fallback; normalize a path only when updating that same Note.
 
 ## 原文引用规则
 
@@ -72,5 +74,5 @@ New Analytical Notes are written only to `02vault/<collection>/<paper>.md`; new 
 ## 写入与索引
 
 1. 先判定是新建还是更新指定 Note；两种情况都先读取当前 Vault 模板或仓库随附模板。更新时允许重排正文以匹配模板，但不得改变稳定身份或制造重复 Note。
-2. 在基本信息区的链接行加入 `全文 Markdown：[[03fulltext/<collection>/<zotero_key>]]`（路径存在时），并保留可验证的 Zotero 入口。
+2. 在基本信息区的链接行加入 `全文 Markdown：[[论文全文/<collection>/<zotero_key>]]`（路径存在时），并保留可验证的 Zotero 入口。
 3. 新建论文笔记时才刷新四个根 Dataview 索引；更新既有 Note 不触发全库批量重写，但若标题、路径或索引字段变化，定向刷新受影响索引。

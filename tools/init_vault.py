@@ -9,8 +9,8 @@ from pathlib import Path
 from config import REPO_ROOT
 
 DIRECTORIES = (
-    "01knowledge", "01knowledge/.meta/claims", "01knowledge/.meta/gaps",
-    "01knowledge/_index", "02vault", "02vault/_index", "03fulltext",
+    "知识库", "知识库/.meta/claims", "知识库/.meta/gaps",
+    "知识库/_index", "论文笔记", "论文笔记/_index", "论文全文",
     "模板", "模板/知识库模板",
 )
 TEMPLATES = (

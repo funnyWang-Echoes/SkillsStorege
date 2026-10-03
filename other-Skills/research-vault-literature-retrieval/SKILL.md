@@ -19,7 +19,7 @@ Analytical Notes 负责定位和理解论文；MinerU Fulltext 负责补充、�
 ## 工作区与身份规则
 
 - 使用用户明确指定的 Vault；否则使用当前 agent 已打开且确认包含该 Vault 的工作区。将其作为本轮 `vault_root`，从实际文件与链接中发现 Analytical Note、Fulltext、Knowledge 和索引目录。
-- 新建与默认检索路径固定为 `02vault/`（Analytical Notes）、`03fulltext/`（Fulltext）和 `01knowledge/`。迁移期间可按现有链接读取 `note/`、`论文库/`、`fulltext/`、`knowledge/` 等 legacy 内容；不要将新内容写入 legacy 目录。
+- 新建与默认检索路径固定为 `论文笔记/`（Analytical Notes）、`论文全文/`（Fulltext）和 `知识库/`。迁移期间可按现有链接读取 `note/`、`论文库/`、`fulltext/`、`knowledge/` 等 legacy 内容；不要将新内容写入 legacy 目录。
 - Note 与 Fulltext 应保持逻辑分层。依赖目录名区分时，先确认实际结构；不得仅凭文件名认定其类型。
 - 两层属于同一篇论文时，统一使用 zotero_key。
 - Note → Fulltext 优先通过 fulltext_path，其次通过 zotero_key，最后才允许唯一的 title fallback。
@@ -167,7 +167,7 @@ Use MinerU Fulltext to supplement, verify, refine, trace, and quote Analytical N
 
 默认只对已定位论文做 targeted search，例如：
 
-03fulltext/<collection>/<zotero_key>.md
+论文全文/<collection>/<zotero_key>.md
 
 根据 Note 中的 building height、building volume、building lifespan、random forest、SHAP 或对应英文原句搜索。
 
@@ -210,7 +210,7 @@ type: literature-fulltext 不得作为普通文献记录出现。物理隔离不
 ## 五个逻辑测试
 
 1. “有哪些论文研究建筑高度与环境绩效？”
-   `02vault/_index/` → `02vault/` Analytical Notes → 返回相关论文，不扫描 `03fulltext/`。
+   `论文笔记/_index/` → `论文笔记/` Analytical Notes → 返回相关论文，不扫描 `论文全文/`。
 2. “A、B、C 三篇如何定义 building height？”
    Notes → 确认 A/B/C → 分别 resolve Fulltext → 只搜索三篇全文 → 比较定义。
 3. “第二篇作者关于结论的原话？”

@@ -9,11 +9,11 @@ Maintain a small, evidence-traceable Markdown knowledge layer. Treat it as navig
 
 ## Workspace resolution
 
-Resolve `vault_root` from the user's explicit directory or the current agent workspace that contains the target Vault. Canonical new locations are `01knowledge/`, `02vault/`, and `03fulltext/`. Read legacy `knowledge/`, `note/`, `论文库/`, and `fulltext/` only when following existing files during migration; all new files and links use canonical locations. Do not assume an operating system, absolute path, or personal directory.
+Resolve `vault_root` from the user's explicit directory or the current agent workspace that contains the target Vault. Canonical new locations are `知识库/`, `论文笔记/`, and `论文全文/`. Read legacy `knowledge/`, `note/`, `论文库/`, and `fulltext/` only when following existing files during migration; all new files and links use canonical locations. Do not assume an operating system, absolute path, or personal directory.
 
 ## Guardrails
 
-- Read the analytical-note indexes in `02vault/_index/` first: `文献索引.md`, `研究主题索引.md`, `研究方法索引.md`, and `字段补全检查.md` when present.
+- Read the analytical-note indexes in `论文笔记/_index/` first: `文献索引.md`, `研究主题索引.md`, `研究方法索引.md`, and `字段补全检查.md` when present.
 - Compile from Analytical Notes. Do not begin discovery from `fulltext/`.
 - Resolve every scientific claim to one or more `zotero_key` values and Analytical Notes. For exact wording, definitions, model details, coefficients, formulas, or mechanisms, follow the note's `fulltext_path` and make a targeted search there.
 - Treat a Knowledge Page as a derived artifact. It may link to pages for navigation, but never use a Knowledge Page as evidence for another scientific claim.
@@ -26,14 +26,14 @@ Resolve `vault_root` from the user's explicit directory or the current agent wor
 
 ## Frozen schema
 
-Follow [references/knowledge-schema.md](references/knowledge-schema.md) and select the matching canonical template from [the repository template directory](../../templates/知识库模板/). That is the only maintained template source. Page-level `evidence_status` is limited to `fulltext_verified`, `note_only`, or `mixed`; claim-level verification separately allows `fulltext_verified`, `note_supported`, or `interpretation`.
+Follow [references/knowledge-schema.md](references/knowledge-schema.md) and select the matching canonical template from [the SkillsStorege template directory](D:/SkillsStorege/templates/知识库模板/). That is the only maintained template source. Page-level `evidence_status` is limited to `fulltext_verified`, `note_only`, or `mixed`; claim-level verification separately allows `fulltext_verified`, `note_supported`, or `interpretation`.
 
 Do not invent a page type, status, agreement, evidence role, verification state, gap provenance, or top-level machine-metadata location. If current evidence cannot be expressed by the frozen schema, preserve the evidence and report `SCHEMA_REVIEW_REQUIRED` rather than creating an ad hoc field or value.
 
 ## Formal Knowledge Page Discovery Rule
 
 A Markdown file is a formal Knowledge Page only when it is outside
-`01knowledge/.meta/`, is in the human-facing Knowledge tree, and its
+`知识库/.meta/`, is in the human-facing Knowledge tree, and its
 frontmatter `type` is one of the frozen Knowledge Page types. `index.md` and
 `log.md` are human-facing navigation exceptions. Machine reports, sidecars and
 all other files under `.meta/**` must never be interpreted as Knowledge Pages
@@ -51,7 +51,7 @@ The template authority is the active Vault's accessible template, or the canonic
 
 1. the Vault's template README when available, otherwise the repository template README and frozen schema;
 2. the matching page template: `主题模板.md`, `概念模板.md`, `方法模板.md`, `关系模板.md`, `争议模板.md`, or `综合模板.md`;
-3. the current page and its canonical aliases in `01knowledge/index.md`.
+3. the current page and its canonical aliases in `知识库/index.md`.
 
 Preserve the template's visible section order, heading levels, summary callout, evidence tables, boundary sections, research-gap sections, usage/implication sections, and source-tracking sections. Do not replace a template page with a short “summary + source list”, a paper-by-paper abstract dump, or a generic “来源与边界” stub. A page is not template-compliant merely because its frontmatter validates.
 
@@ -62,7 +62,7 @@ The template frontmatter is a writing contract; the frozen Knowledge schema is a
 For every paper used in a Knowledge Page, parse both layers before writing a claim:
 
 - **Structural library layer:** the Analytical Note frontmatter and structured sections (`study_area`, `data_source`, `methodology`, `core_variable`, `key_finding`, `relevance`, limitations, formulas, quotes, `zotero_key`, and `fulltext_path`).
-- **Original-text layer:** the linked `03fulltext` Markdown, or the original PDF when Fulltext is absent or a page-level detail needs verification. Search the original text for the exact result, definition, mechanism, threshold, formula, limitation, and qualifying condition being written.
+- **Original-text layer:** the linked `论文全文` Markdown, or the original PDF when Fulltext is absent or a page-level detail needs verification. Search the original text for the exact result, definition, mechanism, threshold, formula, limitation, and qualifying condition being written.
 
 The Note supplies the structured map; the Fulltext supplies the primary evidence. Do not write a precise coefficient, threshold, formula, mechanism, or quotation from the Note alone when a linked Fulltext exists. If Fulltext is unavailable, mark the claim `note_supported`, record the missing-verification boundary, and do not invent a page number or quote.
 
@@ -88,13 +88,13 @@ All user-facing Knowledge titles, headings, synthesis, evidence descriptions, ga
 
 ## Workflow
 
-1. Read `02vault/_index/`, then candidate Analytical Notes. Build a coverage ledger recording title, `zotero_key`, note path, Fulltext availability, variables, methods, findings, limitations, and the page(s) to which each paper will be routed.
+1. Read `论文笔记/_index/`, then candidate Analytical Notes. Build a coverage ledger recording title, `zotero_key`, note path, Fulltext availability, variables, methods, findings, limitations, and the page(s) to which each paper will be routed.
 2. Read the active Vault's template README and matching page template when present; otherwise read the matching bundled reference template. Read the discovered Knowledge index and find canonical pages by title and aliases. Decide explicitly which pages to update, create, or leave unchanged.
 3. For each precise claim, inspect the structured Note first and then search the linked Fulltext or PDF for the exact result and its qualifiers. Record the verification state; do not treat a Note-only summary as Fulltext evidence.
 4. Update evidence lists and cross-links. Keep `evidence_count` equal to the distinct Analytical Notes in `source_notes`; add a real-path source link for every supporting paper. It is a page-coverage count, never a claim-support count.
 5. Use the six page classes only: `knowledge-theme`, `knowledge-concept`, `knowledge-method`, `knowledge-relation`, `knowledge-controversy`, and `knowledge-synthesis`. A relation page must set `subject`, `relation`, `object`, and `agreement`.
 6. For each precise claim, record `fulltext_verified` only after targeted verification through the linked Fulltext. Otherwise use `note_supported`; use `interpretation` for a clearly labelled cross-paper inference. Page-level `evidence_status` remains a summary and may be `mixed`; never recreate English quotations from Chinese notes.
-7. Refresh the knowledge-oriented `01knowledge/index.md`, append (never rewrite) an entry in `01knowledge/log.md`, and record created/updated/unchanged pages, coverage counts, Fulltext counts, and unresolved items.
+7. Refresh the knowledge-oriented `知识库/index.md`, append (never rewrite) an entry in `知识库/log.md`, and record created/updated/unchanged pages, coverage counts, Fulltext counts, and unresolved items.
 8. Run the available Knowledge validator, if the current workspace provides one, and complete a template/coverage audit. If no validator is available, report that limitation after the manual audit. Fix only conservative structural issues; never delete a knowledge page automatically.
 
 The lint reports page classes, orphan pages, missing evidence, broken note links, invalid Zotero keys, evidence-count mismatches, duplicate titles, alias conflicts, invalid relations, note-only versus Fulltext-verified states, possible relationship contradictions, and stale pages.
@@ -107,7 +107,7 @@ Use statuses `emerging`, `developing`, `established`, `conditional`, or `contest
 
 ## Human-readable Citation Rule
 
-Knowledge pages must cite papers through real-path Analytical Note links with concise human-readable aliases, for example `[[02vault/能耗/Urban 3D building morphology and energy consumption empirical evidence from 53 cities in China|53城三维形态—用电]]`. Raw Zotero keys must not appear in normal user-facing Knowledge prose, frontmatter properties, index pages, or maintenance-log entries.
+Knowledge pages must cite papers through real-path Analytical Note links with concise human-readable aliases, for example `[[论文笔记/能耗/Urban 3D building morphology and energy consumption empirical evidence from 53 cities in China|53城三维形态—用电]]`. Raw Zotero keys must not appear in normal user-facing Knowledge prose, frontmatter properties, index pages, or maintenance-log entries.
 
 ### Human-readable Link Target Rule
 
@@ -143,7 +143,7 @@ Follow [references/synthesis-maturity-gate.md](references/synthesis-maturity-gat
 
 ### Hidden Machine Metadata Rule
 
-Claim IDs, evidence-role enums, verification-state enums, and gap provenance are machine metadata and must not visually pollute Knowledge Markdown. Store claims in `01knowledge/.meta/claims/` and gaps in `01knowledge/.meta/gaps/`, with indexes in `01knowledge/.meta/`; retain only human-readable conclusions, evidence, evidence type, and verification text in pages. Do not use visible prose, HTML comments, or Obsidian comments for schema metadata in newly written Knowledge Markdown.
+Claim IDs, evidence-role enums, verification-state enums, and gap provenance are machine metadata and must not visually pollute Knowledge Markdown. Store claims in `知识库/.meta/claims/` and gaps in `知识库/.meta/gaps/`, with indexes in `知识库/.meta/`; retain only human-readable conclusions, evidence, evidence type, and verification text in pages. Do not use visible prose, HTML comments, or Obsidian comments for schema metadata in newly written Knowledge Markdown.
 
 ### Verification State Rule
 

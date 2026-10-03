@@ -28,7 +28,7 @@ def main() -> int:
         report("FAIL", "vault_root", "set paths.vault_root or RESEARCHVAULT_ROOT")
     else:
         report("PASS" if vault.is_dir() else "FAIL", "vault_root", str(vault))
-        for relative in ("01knowledge", "02vault", "03fulltext", "模板"):
+        for relative in ("知识库", "论文笔记", "论文全文", "模板"):
             path = vault / relative
             report("PASS" if path.is_dir() else "FAIL", relative, "present" if path.is_dir() else f"missing under {vault}; run tools/init_vault.py")
         for relative in ("论文精读模板.md", "知识库模板/综合模板.md"):

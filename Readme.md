@@ -94,7 +94,7 @@ config.example.toml          # ResearchVault 本地配置样例（真实 config.
 
 来源：[cheneternity/Zotero-Analytical-Workflow-Skills](https://github.com/cheneternity/Zotero-Analytical-Workflow-Skills)，2026-10-02 入库（拉取时上游 `main` HEAD，634 stars / 46 forks / 23 commits）。**License：上游仓库没有 LICENSE 文件**，README 也未声明许可，按「未声明许可」处理：可用于本地个人使用，二次分发前需向作者确认。
 
-**它是什么**：一套「Zotero → MinerU 全文 → 精读笔记 → 跨论文知识层 → 文献检索」的完整流水线，由一个编排 Skill 串起 6 个专职 Skill。约定一套固定 Vault 布局：`01knowledge/`（知识层）、`02vault/`（精读笔记）、`03fulltext/`（MinerU 全文）、`模板/`。身份主键固定为 `zotero_key`（父条目）+ `pdf_key`（PDF 附件），标题只用于人工核对。
+**它是什么**：一套「Zotero → MinerU 全文 → 精读笔记 → 跨论文知识层 → 文献检索」的完整流水线，由一个编排 Skill 串起 6 个专职 Skill。上游约定固定 Vault 布局（`01knowledge/02vault/03fulltext/模板`），本仓库已本地化为 `知识库/论文笔记/论文全文/模板`（见下「适配要点」）。身份主键固定为 `zotero_key`（父条目）+ `pdf_key`（PDF 附件），标题只用于人工核对。
 
 | Skill | 作用 | 可用程度 |
 |---|---|---|
@@ -102,8 +102,8 @@ config.example.toml          # ResearchVault 本地配置样例（真实 config.
 | `research-vault-knowledge-maintainer` | 维护跨论文知识层：主题 / 概念 / 方法 / 关系 / 争议 / 综合 六类页，冻结 schema、claim/gap sidecar、页面创建门、覆盖率账本。 | 外部可用；是本包里**约束最重**的一个（17217 B SKILL.md + 2 reference + 1 个可跑校验器）。强约束「Knowledge 页不能自己当证据」「禁止 phantom note」。 |
 | `research-vault-literature-retrieval` | 文献问答的默认检索路径：**先笔记、后定向全文、最后才回 PDF 验证**；`基于当前 ResearchVault 项目文件检索` 触发严格模式；综述型问题有 paper-level 候选池状态机（最低 15 篇 / 默认 20 篇）。 | 外部可用；逻辑最完整的一个。含 5 个逻辑测试用例，可直接当验收标准。 |
 | `zotero-data-fetcher` | 取一篇 Zotero 条目的元数据 / 附件 / 标注 / 全文缓存；优先 Zotero connector，无 connector 时回退 `tools/zotero_readonly_fetch.py`。 | 外部可用；回退脚本用 SQLite `mode=ro` + `PRAGMA query_only`，**只读**，本机实测可跑（Zotero 开着时 DB 被锁属预期的保护行为，不是缺陷）。 |
-| `zotero-analytical-writer` | 写单篇精读笔记，固定章节序：基本信息 → 一句话摘要 → 研究对象 → 研究方法（方法概述 / 方法分析）→ 数据来源 → 研究结论 → 关联精读笔记 → 我的判断。新笔记只写 `02vault/<collection>/<paper>.md`。 | 外部可用；模板 fallback 为 `../../templates/论文精读模板.md`。**注意其强制章节序与用户现有笔记结构不同**，见下「适配要点」。 |
-| `zotero-fulltext-archiver` | 用 MinerU 把 PDF 转成 `03fulltext/<collection>/<zotero_key>.md`，图片归到 `images/<zotero_key>/`，记 PDF 的 SHA-256，页码映射未知时写 `page_mapping: unknown`。 | 外部可用；**依赖 MinerU**，本机当前未安装 → 该阶段只能停在 `FULLTEXT_DEFERRED`，其余阶段不受影响。 |
+| `zotero-analytical-writer` | 写单篇精读笔记；vault 自有精读模板为结构权威（本机为融合版 `模板/论文精读模板.md`），bundled fallback 章节序仅在该模板缺失时生效。新笔记只写 `论文笔记/<collection>/<paper>.md`。 | 外部可用；本地化后章节序冲突已消解，7 个结构化字段支持 frontmatter 或 Dataview 内联两种位置。 |
+| `zotero-fulltext-archiver` | 把 PDF 转成 `论文全文/<collection>/<zotero_key>.md`，图片归到同目录 `images/<zotero_key>/`，记 PDF 的 SHA-256。后端无关设计，本机用 `tools/run_pymupdf_markdown.py`（pymupdf4llm）。 | 外部可用；**本机全量实测通过**（20 页 / 34 图 / 0 缺失 / `page_mapping: direct`），MinerU 不再是硬依赖；机翻源 PDF 会被 `source_warning` 标记并禁止作为原文证据层。 |
 | `zotero-collection-manager` | 批量 / 小批量调度器，带状态模型（`COMPLETE` / `PARTIAL_FULLTEXT_MISSING` / `PARTIAL_NOTE_MISSING` / `IMAGES_INVALID` / `PDF_NOT_FOUND` / `MINERU_FAILED` / `KEY_CONFLICT` / `PERMANENTLY_IGNORED`）。 | 外部可用；与 orchestrator 共用同一套身份与增量规则。 |
 
 **入库形态（与常规单 Skill 不同，需注意）**：这套包不是「一个目录一个 SKILL.md」的形态。7 个 Skill 本体放在 `other-Skills/<name>/`，而它们**共用**的 `templates/`（论文精读模板 + 6 个知识库模板）、`tools/`（5 个 Python 工具）、`config.example.toml` 放在**仓库根**——因为 Skill 正文用 `../../templates/`、`tools/xxx.py` 这类相对路径引用它们，只有保持 `other-Skills/` 同层才能解析。已程序化核验：全部相对链接 0 断链。
@@ -115,13 +115,16 @@ config.example.toml          # ResearchVault 本地配置样例（真实 config.
 - 其余剥离：`.github/`、`INSTALL.md`、`README.md`（上游宣传/安装说明）、`config.example.toml` 之外的配置样例、`.gitignore`。
 - `.gitignore` 增补 `config.toml` 与 `.venv/`：`init_vault.py` 会生成含本机绝对路径的 `config.toml`，不能提交。
 
-**适配要点（本机现状，2026-10-02）**：
+**适配要点（2026-10-03 已完成本地化 local-1.0，详见 [docs/localize-researchvault-2026-10-03.md](docs/localize-researchvault-2026-10-03.md)）**：
 
-- **模板字段高度兼容**：仓库的 `templates/论文精读模板.md` 与用户现有模板（`E:\DocumentMark\笔记一号\模板\Zotero笔记模板.md`）用的是同一套 Dataview 内联字段（`theme` / `study_area` / `data_source` / `methodology` / `core_variable` / `key_finding` / `relevance`），`zotero-analytical-writer` 的写入契约能直接落在用户已有字段上，这部分是净增益。
-- **Vault 布局不匹配**：本包要求 `01knowledge/`、`02vault/`、`03fulltext/`、`模板/` 四件套；用户实际 vault（`E:\DocumentMark\笔记一号`）用的是 `论文笔记/`（笔记）+ `学习笔记/` + `项目笔记/`，且只在 `模板/` 上有交集。直接用会新建一套平行目录。**可行路径**：要么按它的布局初始化一个新 vault，要么在使用时明确告知 Skill 用户的实际目录（Skill 支持「从用户明确指定的 Vault 解析」和 legacy 目录只读）。
-- **强制章节序与现有笔记不同**：`zotero-analytical-writer` 要求「研究对象 → 研究方法 → 数据来源 → 研究结论 → 关联精读笔记 → 我的判断」；用户 MPSI 笔记实际有「精读卡片 / 摘要 / 关键数据与图示 / 我的笔记」等块。让该 Skill 重写现有笔记会改变结构。
-- **依赖**：Python 3.11+（本机 3.12.6，满足）、Zotero 桌面版、MinerU（**未安装**，仅影响全文归档阶段）、ripgrep（本机已有）、`rg`/Obsidian/Dataview 均可选。
-- **验证记录**：`python tools/init_vault.py` 端到端可跑（生成 9 个目录 + 7 个模板 + config）；`check_environment.py` 在配置齐全时 `RESULT: PASS (0 failures)`；`validate_research_vault_literature_links.py` 与 `validate_research_vault_knowledge.py` 在空 vault 与放入用户真实 MPSI 笔记后均 `RESULT: PASS`（`1 notes, 0 errors`）。
+用户选定方案 B：**改造 Skill 适配自有 vault**（`E:\DocumentMark\笔记一号`），不迁移 vault 目录。已完成的本地化：
+
+- **目录映射**：`01knowledge→知识库`、`02vault→论文笔记`（现有 2 篇笔记原地不动）、`03fulltext→论文全文`（已入 vault `.gitignore`）、`模板→模板`。Skill 正文 + 4 个 Python 工具共 74 处重映射，改后零残留。
+- **逃逸路径绝对化**：skill 以 Junction 挂载到 `C:\Users\funnyWang\.zcode\skills\` 后 `../../templates/`、`tools/` 无法相对解析，5 处改为 `D:/SkillsStorege/...` 绝对路径。
+- **章节序冲突消解**：writer 的强制章节序改为仅 bundled fallback 生效；vault 自有模板为结构权威。vault 侧新增融合模板 `模板/论文精读模板.md`（用户 Zotero笔记模板 的正文骨架 + 10 个内联字段 + 上游模板的方法分析/数据来源/结论引用配对 + `zotero_key`/`pdf_key`/`fulltext_path` 身份字段）。
+- **转换后端落地**：MinerU 未安装不再阻塞——新增 `tools/run_pymupdf_markdown.py`（pymupdf4llm 1.28.2，无网络无 GPU，逐页 `<!-- page N -->` 标记 → `page_mapping: direct`，图片抽取核验，SHA-256 溯源，机翻源 PDF 检测）。实测 20 页论文 `PYMUPDF_COMPLETED_CLEAN`、34 图 0 缺失。
+- **验证**：`check_environment.py` 真实 vault 配置下 `PASS (0 failures)`；两个 validator 对真实 vault 全 PASS。
+- **遗留**：MPSI 的 Zotero 附件是 GPT-Academic 机翻版且原文件已不在存储目录，需从 arXiv 补回英文原版后才能做正式全文归档；上游更新需按 docs 文件的改动清单重新移植。
 
 ### 其他外部 Skill
 

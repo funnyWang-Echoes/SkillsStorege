@@ -12,7 +12,7 @@ description: "根据 Zotero Item Key 或标题，从当前 agent 可访问的 Zo
 ## 数据源发现
 
 1. 优先使用当前 agent 已连接的 Zotero integration/API；它们可提供条目、父条目、附件、集合和批注。
-2. 无 connector 时，可运行本仓库的 `python tools/zotero_readonly_fetch.py --key <parent-key>`；按平台自动发现 data directory，或传 `--data-dir` / 设置 `ZOTERO_DATA_DIR`。Windows 默认检查 `%USERPROFILE%/Zotero` 和 `%APPDATA%/Zotero/Zotero/Profiles/*/zotero`；macOS/Linux 检查 `~/Zotero`。也可从 Zotero 设置页定位 data directory。
+2. 无 connector 时，可运行 `python D:/SkillsStorege/tools/zotero_readonly_fetch.py --key <parent-key>`；按平台自动发现 data directory，或传 `--data-dir` / 设置 `ZOTERO_DATA_DIR`。Windows 默认检查 `%USERPROFILE%/Zotero` 和 `%APPDATA%/Zotero/Zotero/Profiles/*/zotero`；macOS/Linux 检查 `~/Zotero`。也可从 Zotero 设置页定位 data directory。
 3. Helper 以 SQLite `mode=ro` 打开 `zotero.sqlite` 并开启 `query_only`，不会修改数据库。按父条目 key 或精确 title 查询，返回 `zotero_key`、PDF attachment `pdf_key`、title、author、year、DOI、collection、批注、可访问的 storage PDF 路径及 `.zotero-ft-cache` 路径。缓存文件只报告位置，不代替原文。
 4. PDF 只从 Zotero `storage/<pdf_key>/` attachment 路径解析。外部链接附件或不可访问文件明确返回缺失；不猜路径。如果 SQLite 被锁定或正在升级，先等待同步结束/关闭 Zotero 后重试；若仍失败，改用 Zotero 导出/API 或用户提供的附件。
 5. 不得写入 Zotero 数据库、移动或覆盖附件。若以上数据源不可用，请求用户提供可访问的导出或附件。

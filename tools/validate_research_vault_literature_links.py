@@ -29,8 +29,8 @@ def resolve(root: Path, value: str) -> Path:
 
 def validate(vault: Path) -> tuple[list[dict[str, str]], dict[str, int]]:
     issues: list[dict[str, str]] = []
-    notes = [p for p in (vault / "02vault").rglob("*.md") if p.is_file()] if (vault / "02vault").is_dir() else []
-    fulltexts = [p for p in (vault / "03fulltext").rglob("*.md") if p.is_file()] if (vault / "03fulltext").is_dir() else []
+    notes = [p for p in (vault / "论文笔记").rglob("*.md") if p.is_file()] if (vault / "论文笔记").is_dir() else []
+    fulltexts = [p for p in (vault / "论文全文").rglob("*.md") if p.is_file()] if (vault / "论文全文").is_dir() else []
     by_key: dict[str, list[Path]] = {}
     for path in fulltexts:
         key = fields(path).get("zotero_key", "").strip()
@@ -56,7 +56,7 @@ def validate(vault: Path) -> tuple[list[dict[str, str]], dict[str, int]]:
                 legacy = resolve(vault, "03" + fulltext_value.replace("\\", "/"))
                 if legacy.is_file():
                     candidate = legacy
-                    issues.append({"level": "WARN", "code": "LEGACY_FULLTEXT_PATH", "path": str(note), "detail": f"read fallback resolved to {legacy.relative_to(vault.resolve()).as_posix()}; new writes must use 03fulltext/"})
+                    issues.append({"level": "WARN", "code": "LEGACY_FULLTEXT_PATH", "path": str(note), "detail": f"read fallback resolved to {legacy.relative_to(vault.resolve()).as_posix()}; new writes must use 论文全文/"})
             if not candidate.is_file():
                 issues.append({"level": "ERROR", "code": "FULLTEXT_MISSING", "path": str(note), "detail": f"fulltext_path does not resolve: {fulltext_value}"})
                 continue
@@ -68,8 +68,8 @@ def validate(vault: Path) -> tuple[list[dict[str, str]], dict[str, int]]:
                 issues.append({"level": "ERROR", "code": "FULLTEXT_AMBIGUOUS", "path": str(note), "detail": f"{len(matches)} Fulltexts share zotero_key {key}"})
                 continue
         if candidate:
-            if not candidate.is_relative_to((vault / "03fulltext").resolve()):
-                issues.append({"level": "ERROR", "code": "NONCANONICAL_FULLTEXT", "path": str(note), "detail": f"resolved Fulltext is outside 03fulltext/: {candidate}"})
+            if not candidate.is_relative_to((vault / "论文全文").resolve()):
+                issues.append({"level": "ERROR", "code": "NONCANONICAL_FULLTEXT", "path": str(note), "detail": f"resolved Fulltext is outside 论文全文/: {candidate}"})
             full_fields = fields(candidate)
             if full_fields.get("zotero_key", "").strip() != key:
                 issues.append({"level": "ERROR", "code": "KEY_MISMATCH", "path": str(candidate), "detail": f"note zotero_key={key!r}, fulltext zotero_key={full_fields.get('zotero_key')!r}"})

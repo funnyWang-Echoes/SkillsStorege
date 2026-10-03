@@ -33,9 +33,9 @@ def validate(vault: Path) -> tuple[list[dict[str, str]], dict[str, int]]:
     def add(level: str, code: str, path: Path, detail: str) -> None:
         issues.append({"level": level, "code": code, "path": str(path), "detail": detail})
 
-    knowledge = vault / "01knowledge"
+    knowledge = vault / "知识库"
     if not knowledge.is_dir():
-        add("ERROR", "KNOWLEDGE_ROOT", knowledge, "missing 01knowledge directory")
+        add("ERROR", "KNOWLEDGE_ROOT", knowledge, "missing 知识库 directory")
         return issues, {"pages": 0, "errors": 1, "warnings": 0}
     pages = 0
     for path in knowledge.rglob("*.md"):
