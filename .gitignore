@@ -36,3 +36,4 @@ backup/
 
 # Agent workspace (not repo content)
 .workbuddy/
+.zcode/

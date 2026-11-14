@@ -30,6 +30,7 @@ other-MCPs/
   slepp-ssh-mcp/
 other-Skills/
   aihot/
+  anatomy/
   autoresearch/
   beautiful-article/
   gpt-image-2/
@@ -59,10 +60,14 @@ config.example.toml          # ResearchVault 本地配置样例（真实 config.
 
 上面的结构树只列本体已入库的目录。`archify`（按需拉取）与 `grill-me` / `grilling`（来源待确认）都不入库，因此不出现在结构树里，只在「登记未入库的 Skill」一节登记。
 
-本机安装拓扑（2026-09-19 核验）：
+本机安装拓扑（2026-11-14 核验，本机 `C:\Users\funnyWang\`，仓库 `D:\SkillsStorege\`）：
 
-- `C:\Users\c\.zcode\skills\`：除 `archify`（npm 安装的实体目录）与 `grill-me`（指向 Codex 目录的符号链接）外，**全部是指向本仓库的符号链接**，仓库改动即时生效。
-- `C:\Users\c\.codex\skills\`：**实体副本**，与仓库没有链接关系、不会自动刷新；仓库更新后必须手动重同步。核验与同步记录见 [docs/sync-harness-installs-2026-09-19.md](docs/sync-harness-installs-2026-09-19.md)。
+- `C:\Users\funnyWang\.zcode\skills\`：**混合**。仓库来源的 Skill（`research-vault-*`、`zotero-*`、`xhs-knowledge`、`xiaohongshu-skills`）是指向本仓库的 junction；其余多为指向 `~/.codex/skills/` 或第三方目录的 junction。
+- `C:\Users\funnyWang\.codex\skills\`：多为**实体副本**，与仓库没有链接关系、不会自动刷新，仓库更新后必须手动重同步；`video-shotcraft` 是指向本仓库的符号链接。
+- `C:\Users\funnyWang\.minimax\skills\`：MiniMax Code 的全局 Skill 目录，2026-11-14 前为空。
+- 新入库的 `anatomy` 在上述三处均为 junction → `D:\SkillsStorege\other-Skills\anatomy`，仓库改动即时生效。
+
+`docs/sync-harness-installs-2026-09-19.md` 记录的是另一台机器（`C:\Users\c\`）的拓扑，其结论（Codex 侧实体副本等）不适用于本机，以本节为准。
 
 ## 个人 Agent 指令
 
@@ -131,6 +136,7 @@ config.example.toml          # ResearchVault 本地配置样例（真实 config.
 | Skill | 作用 | 来源 | 可用程度 |
 |---|---|---|---|
 | `aihot` | 查询 AI HOT 中文 AI 资讯、日报、精选条目和关键词动态。 | [KKKKhazix/khazix-skills](https://github.com/KKKKhazix/khazix-skills) | 外部可用；当前上游版本 **v1.5.4**（2026-08-26 同步），frontmatter 含 `metadata.version` 与 License (MIT)；SKILL.md 新增「安全边界」「用途许可边界」两节；仓库附 `install.sh`、`agents/openai.yaml`、`manifest.sha256`、`references/{api,errors,sync}.md`。依赖 `aihot.virxact.com` 公共 v1 API。 |
+| `anatomy` | 把技术概念做成「真实存在的机器」的交互式等轴测 SVG 插图：几十个小实体零件 + 四色调明暗 + 正确遮挡顺序 + 带标题/提示/实时读数的卡片 + 缓动动效；可在同一等轴测相机内叠加 WebGL 着色器（火焰、尾焰、水面、聚焦光），也支持打印 A4 PDF 与发布到社区画廊。 | [wheresryan22/anatomy](https://github.com/wheresryan22/anatomy)；MIT；作者 `wheresryan22`；27,205 stars / 2,301 forks；**仓库根即真实 Skill**（含 `SKILL.md`）；当前上游 HEAD `1482e84`（2026-10-18，`Printable sheets: A4 and Letter PDFs from any figure (#126)`）；2026-11-14 入库。 | 外部可用（已实测构建）；**零依赖**，只用 Node 内置模块，要求 Node ≥ 20.10（本机 v22.16.0 ✓）与 Chrome/Chromium（自检与导 PDF 用，本机已装 ✓）。**入库时剥离了可再生构建产物**：上游提交的 16 个示例 `.html` 与 9 个 `.pdf`（共约 25.7 MB / 整仓 27.6 MB）未入库；需要时用 `node examples/<name>/build.mjs`（加 `--light` 出浅色版）重建页面、`node scripts/print.mjs` 重新导出 PDF。 |
 | `autoresearch` | 自主实验研究循环：agent 反复「改一个变量 → commit → 跑 → 读指标 → keep/discard → advance/reset」，直到预算耗尽或达标。适用于有单一自动指标、可自动运行、可 git 版本化的多轮优化任务（模型评测、仿真调参、超参/架构搜索）。 | 本地 SKILL.md 泛化自 [karpathy/autoresearch](https://github.com/karpathy/autoresearch)（上游 HEAD `228791f`）。2026-07-24 入库时引用源为 [letsgetai/agent-skills](https://github.com/letsgetai/agent-skills)，但该仓库 GitHub 当前仍返回 404，作者与 License 无法核验；上游血缘以 `karpathy/autoresearch` 为准。 | 外部可用（未实测）；要求项目内有可自动测量的单一指标和可 git 化的代码。**已本地化（local-0.2.0）**：删除 `experiment-hygiene`、`eval-harness` 等缺失配套 skill 引用，并补 `results/` git 口径、中断恢复协议、baseline 抓取验证、平台执行说明；修改记录见 `other-Skills/autoresearch/LOCAL-EDIT.md`。 |
 | `hv-analysis` | 横纵分析法深度研究，用纵向历史和横向竞品/同类对比生成系统性研究报告。 | [KKKKhazix/khazix-skills](https://github.com/KKKKhazix/khazix-skills) | 外部可用，偏长报告工作流。 |
 | `khazix-writer` | 按“数字生命卡兹克”公众号风格写长文。 | [KKKKhazix/khazix-skills](https://github.com/KKKKhazix/khazix-skills) | 外部可用，风格强，不适合通用写作。 |
@@ -191,6 +197,8 @@ config.example.toml          # ResearchVault 本地配置样例（真实 config.
 
 - `cheneternity/Zotero-Analytical-Workflow-Skills`：来源为 [cheneternity/Zotero-Analytical-Workflow-Skills](https://github.com/cheneternity/Zotero-Analytical-Workflow-Skills)；**上游无 LICENSE 文件**。真实 Skill 位于 `skills/<name>/`（共 7 个），只保留这 7 个子目录到 `other-Skills/<name>/`；`templates/`、`tools/` 是这 7 个 Skill 的共享运行时依赖（正文用 `../../templates/`、`tools/` 相对路径引用），因此保留到**仓库根**而非任一 Skill 目录内。已剥离：`.github/`（CI）、`INSTALL.md`、`README.md`（上游安装与宣传说明）、上游 `.gitignore`、`tests/test_portability.py`（274 行，断言上游 `skills/` 布局，扁平入库后必失败）、`tools/check_retrieval_sync.py`（同样是上游 release 同步资产）。`config.example.toml` 保留在根，作为 `tools/init_vault.py` 生成 `config.toml` 的模板。
 
+- `wheresryan22/anatomy`：来源为 [wheresryan22/anatomy](https://github.com/wheresryan22/anatomy)，仓库根即真实 Skill，保留 `SKILL.md`、`LICENSE`、`CHANGELOG.md`、`kit/`、`references/`、`scripts/`、`agents/`、`evals/`、`tests/` 与 `examples/` 下全部源码到 `other-Skills/anatomy/`（132 文件 / 1.9 MB）；剥离 `.github/`（CI + 宣传截图）、`README.md`、`CONTRIBUTING.md`、`CODE_OF_CONDUCT.md`、`SECURITY.md`、`.gitignore`、`.gitattributes`，以及 `examples/` 下上游已提交的 16 个构建产物 `.html` 与 9 个 `.pdf`（约 25.7 MB）——两者分别由 `build.mjs` 与 `scripts/print.mjs` 重新生成，保留源码即可完整复现。
+
 ## 外部来源刷新记录
 
 | 日期 | 来源 | 拉取 commit | 入库内容 |
@@ -207,10 +215,12 @@ config.example.toml          # ResearchVault 本地配置样例（真实 config.
 | 2026-08-26 | [Vincentwei1021/video-shotcraft](https://github.com/Vincentwei1021/video-shotcraft)；Apache-2.0 | `d9ffa6d3`（HEAD） | `video-shotcraft` 同步到上游 HEAD；新增 `demos/` 镜头参考实现、`gallery/` 海报与源、`jianying-export/` 剪映工程导出（5 文件）、`assets/lib/ClipCard.tsx`、`assets/scripts/smoke-render-demos.py`、`package.json`/`package-lock.json`；副本 ~53M / 889 文件（已排除上游 `.git/` 184M） |
 | 2026-10-02 | [cheneternity/Zotero-Analytical-Workflow-Skills](https://github.com/cheneternity/Zotero-Analytical-Workflow-Skills)；**无 LICENSE 文件**（README 未声明许可） | `6b3202cfb74b9221c3b8048b1dab99e0a294a496`（2026-09-30，`Merge pull request #4 from cheneternity/fix/portable-public-release`） | 7 个 Skill 入 `other-Skills/`（`research-vault-{ingest-orchestrator,knowledge-maintainer,literature-retrieval}`、`zotero-{analytical-writer,collection-manager,data-fetcher,fulltext-archiver}`）+ 共享 `templates/`、`tools/`、`config.example.toml` 入仓库根；剥离 `.github/`、`INSTALL.md`、`README.md`、上游 `.gitignore`、`tests/`、`tools/check_retrieval_sync.py` |
 | 2026-08-26 | [hugohe3/ppt-master](https://github.com/hugohe3/ppt-master)；MIT；作者 `hugohe3` | `ebd74d1f`（HEAD，v5.0.0） | `ppt-master` 全目录同步到上游 `skills/ppt-master/` 子目录；**架构级重写**：v2 串行 pipeline（542 行 SKILL.md）→ v5 路由式（79 行 + `workflows/routing.md` + `profiles/` + `stages/` + `governance/`）；新增 `scripts/attribution_guard.py`（SKILL.md 第 2 步硬性 gate）、15 个 references、5 类新模板（styles/decks/scaffolds/schemas/sounds）、6 个 brand；副本 ~95M / 12,925 文件（仅拷贝 Skill 子目录，未拷上游仓库根） |
+| 2026-11-14 | [wheresryan22/anatomy](https://github.com/wheresryan22/anatomy)；MIT；作者 `wheresryan22` | `1482e84`（HEAD，2026-10-18） | `anatomy` 入 `other-Skills/`；仓库根即真实 Skill；剥离外层壳与 25.7 MB 可再生构建产物，入库 132 文件 / 1.9 MB；zcode / codex(ChatGPT) / minimax code 三处 junction 挂载 |
 
 ## 后续待办
 
 - 后续每新增一个外部 Skill/MCP，都先记录来源再删除外层仓库壳。
+- `anatomy` 的示例页面（`.html`）与 PDF 未入库（上游已提交且可由 `build.mjs` / `scripts/print.mjs` 重新生成，入库时按仓库规则剥离以避免 25.7 MB 生成物入 git）；使用示例前先跑 `node examples/<name>/build.mjs`（加 `--light` 出浅色版）重建页面。证据与复现命令见 [docs/source-verify-anatomy-2026-11-14.md](docs/source-verify-anatomy-2026-11-14.md)。
 - `archify` 按「按需拉取」管理：本体不入库，需要时重跑登记里的 `npx skills add tt-a1i/archify -g`；本机副本当前落后上游 `main` HEAD（16 个文件），以 HEAD 为最新判据。若后续改主意要入库本体，先在 `doing/` 建工作副本并按发行裁剪规则定保留范围。
 - `grill-me` / `grilling` 未入库且上游未定位：本机唯一副本在 `C:\Users\c\.codex\skills\`。要长期使用就先定位公开上游转为「按需拉取」，或确认属自用后移入 `my-Skills/`；同时解决 ZCode 侧只链接了 `grill-me`、导致 `/grilling` 悬空的问题。
 - 仓库每次更新 `other-Skills/` 后，手动同步刷新 `C:\Users\c\.codex\skills\` 的对应实体副本（Codex 侧不随仓库自动更新）；2026-09-19 已同步 `aihot`、`neat-freak`、`web-design-engineer`、`ppt-master`。备份 `C:\Users\c\.codex\skills-backup-2026-09-19\`（65M）确认无误后可删除，删前若需要 v2 时代的 `招商银行` / `重庆大学` 等品牌模板需先取出。
