@@ -36,7 +36,7 @@ Agent 在这里工作时，目标不是收集整仓素材，而是维护一份�
 
 - 不要用 `cp`、`git clone` 或解压的方式手工往安装目录里放文件。本机 `core.autocrlf=true`，普通克隆的工作区是 CRLF，脱离 git 后上游的 shell 脚本会出错。
 - 不要手工修改安装目录里的条目，更新是整体覆盖。需要本地改动就复制到 `doing/` 改造，再放进 `my-Skills/`。
-- 移动、改名或移除条目前，先查本机各 harness 的 skills 目录（`~/.zcode`、`~/.codex`、`~/.minimax`、`~/.claude`、`~/.agents` 下的 `skills/`）有没有链接指向它；有就同步处理，不要留下悬空链接。
+- 移动、改名或移除 `other-Skills/` 或 `my-Skills/` 里的条目前，先查本机各 harness 的 skills 目录有没有链接指向它；有就同步处理，不要留下悬空链接。Junction 按路径解析，目标一动它就静默失效。要查的目录：`~/.zcode`、`~/.codex`、`~/.cc-switch`、`~/.claude`、`~/.minimax`、`~/.codebuddy`、`~/.lingma`、`~/.reasonix`、`~/.trae-cn`、`~/.agents` 下的 `skills/`（现状见 `Readme.md` 的「本机挂载拓扑」）。删除链接只用 `[System.IO.Directory]::Delete('<链接路径>')`，对 Junction 用 `Remove-Item -Recurse` 或 `rm -rf` 会删到仓库本体。
 - 新下载的 Skill 默认只放进安装目录，不自动链接到 harness；是否启用由用户决定。
 
 ## 他人 MCP 下载规则

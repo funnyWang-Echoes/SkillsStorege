@@ -128,21 +128,34 @@ docs/                        # 仓库级变更与同步记录，索引见 docs/R
 
 ### 本机挂载拓扑（2026-12-13 核验，`C:\Users\funnyWang\`，仓库 `D:\SkillsStorege\`）
 
-指向**本仓库**的链接：
+指向**本仓库**的条目都是链接：除 `~/.zcode/skills/xhs-knowledge`、`~/.zcode/skills/xiaohongshu-skills` 和 `~/.codex/skills/video-shotcraft` 是符号链接外，其余都是 Junction。链接指向的条目在仓库里原地更新，所有 harness 即时生效。
 
-| 位置 | 类型 | 目标 |
+| harness skills 目录 | 指向本仓库 | 构成 |
 |---|---|---|
-| `~/.zcode/skills/research-vault-*`（3 个）、`zotero-*`（4 个） | Junction | `D:\SkillsStorege\my-Skills\<name>` |
-| `~/.zcode/skills/xhs-knowledge` | 符号链接 | `D:\SkillsStorege\my-Skills\xhs-knowledge-skill` |
-| `~/.zcode/skills/anatomy`、`~/.codex/skills/anatomy`、`~/.minimax/skills/anatomy` | Junction | `D:\SkillsStorege\other-Skills\anatomy` |
-| `~/.zcode/skills/xiaohongshu-skills` | 符号链接 | `D:\SkillsStorege\other-Skills\xiaohongshu-skills` |
-| `~/.codex/skills/video-shotcraft` | 符号链接 | `D:\SkillsStorege\other-Skills\video-shotcraft` |
+| `~/.zcode/skills` | 31 | 9 个指向 `my-Skills/`：`research-vault-*` 3 个、`zotero-*` 4 个、`sim-agent-research`、`xhs-knowledge`（→ `xhs-knowledge-skill`）。22 个指向 `other-Skills/`：`anatomy`、`hv-analysis`、`khazix-writer`、`neat-freak`、`ppt-master`、`storage-analyzer`、`web-design-engineer`、`web-video-presentation`、`xiaohongshu-skills`，加上文 13 个新 skill。目录里没有实体目录。 |
+| `~/.codex/skills` | 29 | 4 个指向 `my-Skills/`：`agent-trajectory-analysis`、`paper-close-reading`、`sim-agent-research`、`workspace-bootstrap`。25 个指向 `other-Skills/`：`aihot`、`anatomy`、`beautiful-article`、`gpt-image-2`、`hv-analysis`、`khazix-writer`、`neat-freak`、`ppt-master`、`storage-analyzer`、`video-shotcraft`、`web-design-engineer`、`web-video-presentation`，加 13 个新 skill。 |
+| `~/.cc-switch/skills` | 9 | 8 个指向 `other-Skills/`（`gpt-image-2`、`hv-analysis`、`kb-retriever`、`khazix-writer`、`neat-freak`、`ppt-master`、`web-design-engineer`、`web-video-presentation`），`sim-agent-research` 指向 `my-Skills/`。 |
+| `~/.claude/skills` | 13 | 13 个新 skill 直接指向 `other-Skills/`。原有的 `neat-freak`、`ppt-master`、`web-design-engineer`、`web-video-presentation` 是 cc-switch 建的符号链接，经 `~/.cc-switch/skills/` 间接指到仓库，读到的 `SKILL.md` 与仓库逐字节一致。 |
+| `~/.minimax/skills` | 14 | `anatomy` 加 13 个新 skill，目录里只有这些。 |
+| `~/.codebuddy/skills`、`~/.lingma/skills`、`~/.reasonix/skills`、`~/.trae-cn/skills` | 各 13 | 只有 13 个新 skill。 |
 
-这些链接指向的条目在安装目录里原地更新，仓库改动即时生效。
+13 个新 skill 指 2026-12-13 安装的 `figure-studio`、`motion-showreel`、`teardown`、`in-your-own-words`、`reframe`、`sharpen`、`bro`、`correct`、`tdd`、`grilling`、`handoff`、`retro`、`writing-for-agents`，共 8 个目录 × 13 = 104 个 Junction。
 
-**不指向本仓库的实体副本**：`~/.codex/skills/` 下的 `aihot`、`beautiful-article`、`gpt-image-2`、`hv-analysis`、`khazix-writer`、`neat-freak`、`ppt-master`、`storage-analyzer`、`web-design-engineer`、`web-video-presentation` 是独立副本（`~/.claude/skills/` 经 `~/.cc-switch/skills/` 链到其中 4 个）。它们不会随安装目录更新，2026-12-13 核对时 10 个全部落后于安装目录（如 `web-design-engineer` 1.2.1 对 1.3.1、`ppt-master` 5.0.0 对 6.11.0）。
+安装目录 27 个条目里，`aihot`、`beautiful-article`、`gpt-image-2`、`video-shotcraft` 只挂在 Codex，`kb-retriever` 只挂在 cc-switch，ZCode 看不到这 5 个；`my-Skills/` 里 `autoresearch`、`paper-deep-analyse`、`research-progress` 没有挂到任何 harness。这两处是 2026-12-13 之前就有的状态，本次没有改动。
 
-`docs/sync-harness-installs-2026-09-19.md` 记录的是另一台机器（`C:\Users\c\`）的拓扑，其结论不适用于本机，以本节为准。
+没有挂载的目录：
+
+- 应用自己管理的 skill 目录不动：`~/.workbuddy/skills-marketplace/skills/`（WorkBuddy skill 商店）、`~/.workbuddy/skills/`、`~/.qoderworkcn/skills/`、`~/.hub/skills/`、`~/.deepseek/skills/`。其中有与本仓库同名的条目（WorkBuddy 商店里的 `aihot`、`khazix-writer`、`autoresearch`、`handoff`、`tdd`，Qoder 里的 `handoff`），它们由各应用的更新机制管理，改成链接后会不会被应用覆盖或弄坏商店状态没有验证过，所以保持原样。
+- `~/.gemini/skills/`、`~/.config/opencode/skills/`、`~/.hermes/skills/` 存在但是空的，没有挂载。
+- `~/.agents/skills/` 是另一批 skill（`json-canvas`、`obsidian-bases`、`pixel-art` 等）的实体目录。ZCode 会同时读它和 `~/.zcode/skills`（`json-canvas`、`obsidian-bases` 因此各出现两次），再往里放指向本仓库的链接会让同一个 skill 出现两次，所以不放。
+
+操作注意：
+
+- Junction 按路径解析。安装目录或 `my-Skills/` 里的条目改名、移动后，这些链接会静默失效，动手前按 [AGENTS.md](AGENTS.md) 的清单检查。
+- 删除链接只用 `[System.IO.Directory]::Delete('<链接路径>')`。对 Junction 用 `Remove-Item -Recurse` 或 `rm -rf` 会删到仓库里的本体。
+- 2026-12-13 被替换掉的实体副本备份在 `C:\Users\funnyWang\skills-backup-2026-12-13\`（84 MB，含操作计划与日志）。确认新版用着没问题后可以整个删除。
+
+`docs/sync-harness-installs-2026-09-19.md` 记录的是另一台机器（`C:\Users\c\`）的拓扑，其结论不适用于本机，以本节为准。本次改动见 [docs/sync-harness-repoint-2026-12-13.md](docs/sync-harness-repoint-2026-12-13.md) 与 [docs/sync-harness-mount-new-skills-2026-12-13.md](docs/sync-harness-mount-new-skills-2026-12-13.md)。
 
 ## 他人 Skill 登记表
 
@@ -316,7 +329,6 @@ MCP 本体继续按 [AGENTS.md](AGENTS.md) 的「他人 MCP 下载规则」追�
 
 ## 后续待办
 
-- 本机 `~/.codex/skills/` 与 `~/.cc-switch/skills/` 下的 10 个实体副本落后于安装目录。要统一版本，可把它们改成指向 `other-Skills/<name>` 的 junction，或按登记表重装。
 - `slepp-ssh-mcp` 的 `extra_ssh_args` 黑名单绕过（`ssh -F` / `scp -S`）拟向上游提 issue，提交后在此登记链接。
 - 在 `doing/paper-deep-analyse/` 中继续优化 `paper-deep-analyse`，满意后再替换正式目录。
 - ResearchVault 遗留：MPSI 的机翻版附件需从 arXiv 补回英文原版后才能做正式全文归档。
