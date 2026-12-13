@@ -90,4 +90,5 @@ Agent 在这里工作时，目标不是收集整仓素材，而是维护一份�
 - 本仓库必须用 Git 管理。
 - 重要整理完成后做一次 `git diff` 自查。
 - 提交信息使用 Conventional Commits，例如 `docs: add skill repository rules`、`chore: organize imported skills`。
+- 2026-12-13 改写过一次历史（清除了 `other-Skills/` 下 14 个他人 Skill 的旧版本），此后所有提交哈希都变了。改写后的历史推送之前不要 `git fetch` / `git pull`；其他机器上的旧克隆要重新克隆，不能从旧克隆合并或推送。背景见 `docs/decision-rewrite-history-2026-12-13.md`。
 - 不把无关下载包、临时目录、缓存或密钥提交进仓库。

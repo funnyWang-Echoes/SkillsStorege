@@ -9,7 +9,7 @@
 
 ## 1. 简化前后对照
 
-| 指标 | 简化前（HEAD `6057c7e`） | 简化后 |
+| 指标 | 简化前（HEAD `44f429e`） | 简化后 |
 |---|---|---|
 | 行数 | 476 | 194 |
 | 正文条目（`-`/`*` 开头） | 168 | 96 |
@@ -47,7 +47,7 @@ provenance old=0 new=1      fallback  old=2  new=2
 | `C:\Users\c\.codex\AGENTS.md` | 实体文件 | `2bc7b332` | `cbfb8a11` |
 | `C:\Users\c\.claude\CLAUDE.md` | 实体文件 | `2bc7b332` | `cbfb8a11` |
 
-同步前 md5 三处一致且等于仓库 HEAD `6057c7e` 的 `myAgentsMD/AGENTS.md`，说明此前三端保持同步、无本地独有内容，镜像覆盖无损失。第二轮修订后三处 md5 与仓库母本 `cbfb8a11` 一致，`wc -l` 均为 175 行。（中间态 `e822c41d` / 194 行为首次简化后的状态，已被本轮取代。）
+同步前 md5 三处一致且等于仓库 HEAD `44f429e` 的 `myAgentsMD/AGENTS.md`，说明此前三端保持同步、无本地独有内容，镜像覆盖无损失。第二轮修订后三处 md5 与仓库母本 `cbfb8a11` 一致，`wc -l` 均为 175 行。（中间态 `e822c41d` / 194 行为首次简化后的状态，已被本轮取代。）
 
 **备份**：`C:\Users\c\.agents-md-backup-20261001-215930\`（`zcode-AGENTS.md` / `codex-AGENTS.md` / `claude-CLAUDE.md`，各 10,975 B）。确认无误后可删除。
 

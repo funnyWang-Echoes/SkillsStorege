@@ -125,7 +125,7 @@ desk-computer.html  231.8 KB
 
 ## 8. 附带发现
 
-- 本仓库同步核验：`git fetch origin --prune` 后 `git rev-list --left-right --count origin/master...HEAD` = `0	4`，即**本地内容不落后远端，但本地领先 4 个未推送的提交**（`090623d`、`a61532a`、`5756c4f`、`b3981dc`）。
+- 本仓库同步核验：`git fetch origin --prune` 后 `git rev-list --left-right --count origin/master...HEAD` = `0	4`，即**本地内容不落后远端，但本地领先 4 个未推送的提交**（`498ce24`、`b7a8bda`、`64bef6a`、`f7052a6`）。
 - 工作区存在未跟踪目录 `.zcode/`（ZCode 的 plan 缓存），非仓库内容。
 
 ## 9. 残留风险与下一步

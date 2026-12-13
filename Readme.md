@@ -43,7 +43,7 @@ docs/                        # 仓库级变更与同步记录，索引见 docs/R
 
 `templates/`、`tools/`、`config.example.toml` 不是 Skill 目录，是 `my-Skills/` 中 ResearchVault 系列 7 个 Skill 的**共享运行时依赖**：Skill 正文用 `../../templates/`、`tools/xxx.py` 这类相对路径引用它们，因此必须与 `my-Skills/` 处于同一层。
 
-2026-12-13 起 `other-Skills/` 不再被 git 追踪：此前入库的 14 个他人 Skill 从索引移除（磁盘文件保留，随后更新为上游完整版），追踪的文件数从 14,518 降到 140。旧版本仍可在 git 历史中找到（提交 `f462df8` 之前）。
+2026-12-13 起 `other-Skills/` 不再被 git 追踪：此前入库的 14 个他人 Skill 从索引移除（磁盘文件保留，随后更新为上游完整版），追踪的文件数从 14,516 降到 140。它们的旧版本也已从 git 历史里清除（同日改写历史，`.git` 从 111 MB 降到 2.3 MB）。需要某个旧版本时，用登记表里的 `install … --ref <commit>` 到上游取，或者到改写前的完整备份 `D:\SkillsStorege-history-backup-2026-12-13\` 里取。
 
 ## 个人 Agent 指令
 
@@ -332,5 +332,7 @@ MCP 本体继续按 [AGENTS.md](AGENTS.md) 的「他人 MCP 下载规则」追�
 - `slepp-ssh-mcp` 的 `extra_ssh_args` 黑名单绕过（`ssh -F` / `scp -S`）拟向上游提 issue，提交后在此登记链接。
 - 在 `doing/paper-deep-analyse/` 中继续优化 `paper-deep-analyse`，满意后再替换正式目录。
 - ResearchVault 遗留：MPSI 的机翻版附件需从 arXiv 补回英文原版后才能做正式全文归档。
-- git 历史里仍保留此前追踪的他人 Skill 本体（`f462df8` 之前）。要缩小仓库体积需要改写历史，须另行确认后再做。
-- 本地有两个已完全并入 master 的分支 `chore/check-others-skills-versions`、`chore/workspace-bootstrap-skill`，可用 `git branch -d` 清理。
+- **改写后的历史还没推送**：GitHub 上仍是旧历史，本地与远端已经分叉。推送要强推 `master`，并删除远端已并入的分支 `chore/check-others-skills-versions`；在此之前不要 `git pull` 或 `git fetch`，否则旧历史会被重新拉回本地。命令与注意事项见 [docs/decision-rewrite-history-2026-12-13.md](docs/decision-rewrite-history-2026-12-13.md)。
+- 强推之后，其他机器上的旧克隆（如 `C:\Users\c\` 那台）要重新克隆，不能再从旧克隆推送或合并。
+- 确认一切正常后删除两个备份：`D:\SkillsStorege-history-backup-2026-12-13\`（212 MB，改写前的完整历史）和 `C:\Users\funnyWang\skills-backup-2026-12-13\`（84 MB，被替换的 harness 实体副本）。
+- `~/.zcode/skills` 与 `~/.claude/skills` 里有 6 个改动前就悬空的链接（见 [docs/sync-harness-repoint-2026-12-13.md](docs/sync-harness-repoint-2026-12-13.md)），是否清理由用户决定。

@@ -1,6 +1,6 @@
 # ResearchVault 系列本地化（local-1.0）——适配 笔记一号 vault
 
-日期：2026-10-03　　基础：commit `5756c4f`（上游 `cheneternity/Zotero-Analytical-Workflow-Skills` @ `6b3202cf`，2026-10-02 入库）　　决策：用户选 B（改造 Skill 适配自有 vault 布局，不迁移 vault 目录）
+日期：2026-10-03　　基础：commit `64bef6a`（上游 `cheneternity/Zotero-Analytical-Workflow-Skills` @ `6b3202cf`，2026-10-02 入库）　　决策：用户选 B（改造 Skill 适配自有 vault 布局，不迁移 vault 目录）
 
 ## 目录映射（本次本地化的核心）
 

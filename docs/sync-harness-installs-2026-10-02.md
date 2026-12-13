@@ -1,9 +1,9 @@
 # 2026-10-02 本机四端 AGENTS.md 同步
 
 - **日期**：2026-10-02
-- **触发原因**：拉取远端 `88bd01e`（协议精简版，-319/+219 行重写）后，本机四处安装副本落后于仓库版本，用户要求同步 zcode / codex / claude / minimaxcode 四端
+- **触发原因**：拉取远端 `a2d677d`（协议精简版，-319/+219 行重写）后，本机四处安装副本落后于仓库版本，用户要求同步 zcode / codex / claude / minimaxcode 四端
 - **会话**：main session（本机 `C:\Users\funnyWang\`，仓库 `D:\SkillsStorege\`）
-- **结论**：4 处副本已与 `myAgentsMD/AGENTS.md`（`88bd01e` 版，md5 `779607dc`）逐字节一致
+- **结论**：4 处副本已与 `myAgentsMD/AGENTS.md`（`a2d677d` 版，md5 `779607dc`）逐字节一致
 
 ## 同步明细
 
@@ -28,7 +28,7 @@
 
 - 本机 minimaxcode 的数据目录是 `~/.minimax`（含 `agents/`、`auth/`、`skills/`、`memory/`、`codex-auth.json` 等）；其 `config.yaml` 未声明指令文件位置，`memory/user.md` 是追加式记忆而非全局指令，故按其余三端惯例把 `AGENTS.md` 放目录根
 - `docs/sync-harness-installs-2026-09-19.md` 记录的是另一台机器（`C:\Users\c\`、仓库在 `E:\SkillsStorege\`）的安装拓扑，其结论（符号链接 vs 实体副本）不适用于本机；本机四处 AGENTS.md 均为实体副本，仓库更新后需手动重同步
-- 与远端 `dffce29 docs: simplify personal agent protocol and sync three harnesses` 的差异：本机同步范围是四端（含 minimaxcode），该提交覆盖的是三端
+- 与远端 `53ef865 docs: simplify personal agent protocol and sync three harnesses` 的差异：本机同步范围是四端（含 minimaxcode），该提交覆盖的是三端
 
 ## 残留风险
 

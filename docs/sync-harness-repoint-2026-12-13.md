@@ -40,7 +40,7 @@
 - `kb-retriever` 的 `README.md`、`README.zh-CN.md`：ConardLi/garden-skills `skills/kb-retriever/`。
 - `ppt-master` 的 69 个文件（`templates/layouts/china_telecom_template/`、`中国电建_常规/`、`中国电建_现代/` 与 `templates/icons/chunk-filled/stop.svg`）：GitHub API 确认这些路径出现在上游 2026-01-30 至 2026-05-22 的提交里（`a5e8ee1`、`4e57f2f`、`5633052`、`edee924` 等），之后被上游移除。
 
-另外核对到：codex 副本就是本仓库 2026-06-14 首次入库（`2d14ad8`）时的版本，`ppt-master`、`aihot`、`web-design-engineer`、`storage-analyzer`、`hv-analysis`、`khazix-writer` 的 `SKILL.md` 与该提交的 blob 相同。codex 与 cc-switch 的 7 个共有名字逐字节相同。副本里没有 `node_modules`、`.venv`、`tmp`、`.env`。
+另外核对到：codex 副本就是本仓库 2026-06-14 首次入库（`6ca6ec2`）时的版本，`ppt-master`、`aihot`、`web-design-engineer`、`storage-analyzer`、`hv-analysis`、`khazix-writer` 的 `SKILL.md` 与该提交的 blob 相同。codex 与 cc-switch 的 7 个共有名字逐字节相同。副本里没有 `node_modules`、`.venv`、`tmp`、`.env`。
 
 ### 操作
 

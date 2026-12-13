@@ -34,8 +34,8 @@
 - `aihot`、`neat-freak`、`web-design-engineer`：**0 个**独有文件，镜像覆盖无损。
 - `ppt-master`：173 个独有文件（142 个普通文件 + 31 个缓存文件），逐个判定：
   - **31 个缓存**：3 个 `__pycache__` 目录（`scripts/`、`scripts/svg_finalize/`、`scripts/svg_to_pptx/`）与 `.pyc`，属运行产物，不保留。
-  - **142 个普通文件**：逐个执行 `git -c core.quotepath=false log --all --oneline -- other-Skills/ppt-master/<rel>`，**全部命中仓库历史** → 均为 2026-06-14 初次入库（`089f648`）带入、被 v5 同步 `7d5eeda` 删除或重组的 v2 时代上游文件（`scripts/svg_to_pptx/drawingml_*.py`、`pptx_*.py`、`templates/charts/*.svg`、`templates/brands/{anthropic,google}/*`、`templates/decks/<公司>/*` 等）。
-  - **结论**：**0 个文件是 Codex 侧独有内容**，镜像覆盖不会丢失任何用户数据。自定义观感很强的中文企业模板（中国电信、中国电建、招商银行、重庆大学、中汽研）也是**上游自带**文件，不是本地创作——首次加入记录均为 `089f648`（2026-06-14 上游导入），不是用户提交。
+  - **142 个普通文件**：逐个执行 `git -c core.quotepath=false log --all --oneline -- other-Skills/ppt-master/<rel>`，**全部命中仓库历史** → 均为 2026-06-14 初次入库（`d620cb5`）带入、被 v5 同步 `7d5eeda` 删除或重组的 v2 时代上游文件（`scripts/svg_to_pptx/drawingml_*.py`、`pptx_*.py`、`templates/charts/*.svg`、`templates/brands/{anthropic,google}/*`、`templates/decks/<公司>/*` 等）。
+  - **结论**：**0 个文件是 Codex 侧独有内容**，镜像覆盖不会丢失任何用户数据。自定义观感很强的中文企业模板（中国电信、中国电建、招商银行、重庆大学、中汽研）也是**上游自带**文件，不是本地创作——首次加入记录均为 `d620cb5`（2026-06-14 上游导入），不是用户提交。
 
 **方法论修正（供后续复查复用）**：第一次判定用 `git log --diff-filter=D --pretty=format: 7d5eeda -1` 取删除集合再匹配，得到 87 个"无法解释"文件（含中文路径），属**误报**。改为逐路径 `git log --all -- <path>` 才是可靠判据——它同时覆盖"被删除"和"被重组移动"两种情况，且不受路径引号转义影响。
 
@@ -63,6 +63,6 @@ ppt-master: diff条目=0  文件数=12925   ✅
 ## 6. 残留风险与下一步
 
 - **没有自动化**：Codex 侧是实体副本，仓库每次更新 `other-Skills/` 后都要手动重同步；本次是首次系统性处理，之前没有任何机制保证一致。是否要写一个同步脚本由用户决定。
-- **v5 上游删掉的 v2 品牌模板**：`招商银行`、`重庆大学`、`中国电建_常规`、`中国电建_现代`、`中汽研_商务`、`中汽研_现代` 等 v2 布局模板在 v5 中不再提供（v5 只保留 `中国电信`、`中国电建`、`中汽研`，且改为 `templates/brands/<公司>/templates/` 布局）。这些文件现存于本次备份与仓库 git 历史（`git show 089f648:other-Skills/ppt-master/templates/decks/<公司>/...` 可取回）。若实际在用这几套模板，需另行决定是否保留为本地扩展。
+- **v5 上游删掉的 v2 品牌模板**：`招商银行`、`重庆大学`、`中国电建_常规`、`中国电建_现代`、`中汽研_商务`、`中汽研_现代` 等 v2 布局模板在 v5 中不再提供（v5 只保留 `中国电信`、`中国电建`、`中汽研`，且改为 `templates/brands/<公司>/templates/` 布局）。这些文件现存于本次备份与仓库 git 历史（`git show d620cb5:other-Skills/ppt-master/templates/decks/<公司>/...` 可取回）。若实际在用这几套模板，需另行决定是否保留为本地扩展。
 - **Codex 侧未安装的仓库 Skill**：`autoresearch`、`research-progress`、`video-shotcraft`、`xhs-knowledge-skill`、`xiaohongshu-skills` 在 `~/.codex/skills/` 中不存在（ZCode 侧有）。是否有意为之未知，本次未处理。
 - **`ppt-master` 体积**：Codex 侧副本同步后为 12,925 文件 / 约 95 MB；若 Codex 有启动扫描开销，需自行评估。

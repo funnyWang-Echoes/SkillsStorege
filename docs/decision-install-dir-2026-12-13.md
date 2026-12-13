@@ -31,8 +31,8 @@
 
 | 提交 | 内容 |
 |---|---|
-| `99e94e3` | 8 个 Skill `git mv` 到 `my-Skills/`；`tools/check_environment.py` 路径改为 `my-Skills/...` |
-| `f462df8` | `git rm -r --cached other-Skills`（14,378 个文件离开索引，磁盘保留）；`.gitignore` 增加 `/other-Skills/*` 与 `!/other-Skills/README.md`；加入 `tools/install_skill.py` 与占位 `other-Skills/README.md` |
+| `f21e34f` | 8 个 Skill `git mv` 到 `my-Skills/`；`tools/check_environment.py` 路径改为 `my-Skills/...` |
+| `528cc78` | `git rm -r --cached other-Skills`（14,378 个文件离开索引，磁盘保留）；`.gitignore` 增加 `/other-Skills/*` 与 `!/other-Skills/README.md`；加入 `tools/install_skill.py` 与占位 `other-Skills/README.md` |
 
 追踪的文件数从 14,518 降到 140。
 
