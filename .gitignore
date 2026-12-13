@@ -34,6 +34,10 @@ backup/
 # Local test fixtures
 /testing/
 
+# Install directory: complete upstream Skills that local agents link to; only its README is tracked
+/other-Skills/*
+!/other-Skills/README.md
+
 # Agent workspace (not repo content)
 .workbuddy/
 .zcode/
