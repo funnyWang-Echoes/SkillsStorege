@@ -280,7 +280,7 @@ stars 数为 2026-12-13 GitHub API 返回值。官方安装命令摘自各上游
 
 | MCP | 作用 | 来源 | 可用程度 |
 |---|---|---|---|
-| `slepp-ssh-mcp` | stdio MCP server，包装本机 OpenSSH（ssh/scp/rsync），给 Agent 17 个工具：一次性远程执行（`ssh_exec`）、持久交互会话（PTY + transcript + 可选 tmux 实时旁观，支持 `session_name` 跨调用/跨会话复用）、端口转发（独立工具便于权限门控）、远程文件读/建/改/搜（`ssh_view`/`ssh_create`/`ssh_edit`/`ssh_grep`/`ssh_glob`，对齐本地文件工具语义）。零第三方运行时依赖（纯 Python 标准库实现 JSON-RPC/MCP），直接复用本机 `~/.ssh/config`、密钥、ProxyJump。 | [slepp/ssh-mcp](https://github.com/slepp/ssh-mcp)（作者 Stephen Olesen）；MIT；PyPI 包名 `slepp-ssh-mcp`，v0.2.0，拉取 commit `28834a8`。 | 外部可用（已实测）：**仅 POSIX**——在 WSL Ubuntu（Python 3.14）114/114 测试全过 + stdio 握手/`tools/list` 冒烟通过；Windows 原生不可用（会话依赖 `os.openpty`/进程组信号，本机直跑 83 errors + 5 failures），Windows 上须经 WSL 运行。要求 Python 3.10+、本机 `ssh`/`scp`，`rsync` 仅 `ssh_sync` 需要，`tmux` 可选。**已确认安全缺陷**：`extra_ssh_args` 黑名单与 README 声明不符——`ssh -F <恶意config>`（config 内 `ProxyCommand` 可致本机命令执行）与 `scp -S <恶意程序>` 均未被拦截，已在本地复现；利用前提是 Agent 已能控制本机文件/二进制，若 MCP client 只暴露 SSH 工具做权限隔离则该缺口有意义，拟向上游提 issue。其他注意：serve 循环单线程串行（无 timeout 的长 `ssh_exec` 会阻塞其他工具调用，会话本体在后台线程不受影响）；transcript 可能含密码/密钥（0600 权限但不自动清理）；`ssh_edit` 为非原子两次往返读写。完整审查记录（来源核验、实测数据、绕过复现）见 `other-MCPs/slepp-ssh-mcp/LOCAL-REVIEW.md`。入库保留 `README.md`/`LICENSE`/`pyproject.toml`/`src/`/`tests/`，剥离 `.github/` CI 与发布脚本。 |
+| `slepp-ssh-mcp` | stdio MCP server，包装本机 OpenSSH（ssh/scp/rsync），给 Agent 17 个工具：一次性远程执行（`ssh_exec`）、持久交互会话（PTY + transcript + 可选 tmux 实时旁观，支持 `session_name` 跨调用/跨会话复用）、端口转发（独立工具便于权限门控）、远程文件读/建/改/搜（`ssh_view`/`ssh_create`/`ssh_edit`/`ssh_grep`/`ssh_glob`，对齐本地文件工具语义）。零第三方运行时依赖（纯 Python 标准库实现 JSON-RPC/MCP），直接复用本机 `~/.ssh/config`、密钥、ProxyJump。 | [slepp/ssh-mcp](https://github.com/slepp/ssh-mcp)（作者 Stephen Olesen）；MIT；PyPI 包名 `slepp-ssh-mcp`，最新发版 v0.2.0，本地为 main 上 v0.2.0 之后的提交 `37381dd`（2026-10-15）。 | 外部可用：**仅 POSIX**。2026-08-24 在另一台机器的 WSL Ubuntu（Python 3.14）对 `28834a8` 实测 114/114 测试通过 + stdio 冒烟通过；2026-12-13 更新到 `37381dd` 时本机没有 WSL，POSIX 套件没有重跑，依据是上游 CI 对该提交的 `test (3.10–3.13)` 在 Linux 上全部通过。Windows 原生不可用（会话依赖 `os.openpty`/进程组信号，本机新旧两版对照都是 86 errors + 2 failures），Windows 上须经 WSL 运行；上游新增的一个用例在 Windows 上会挂起，跑测试要先排除。要求 Python 3.10+、本机 `ssh`/`scp`，`rsync` 仅 `ssh_sync` 需要，`tmux` 可选。**已确认安全缺陷**：`extra_ssh_args` 黑名单与 README 声明不符——`ssh -F <恶意config>`（config 内 `ProxyCommand` 可致本机命令执行）与 `scp -S <恶意程序>` 均未被拦截，2026-08-24 在 WSL 中复现，2026-12-13 在 `37381dd` 上复测仍未修复；利用前提是 Agent 已能控制本机文件/二进制，若 MCP client 只暴露 SSH 工具做权限隔离则该缺口有意义，拟向上游提 issue。其他注意：serve 循环单线程串行（无 timeout 的长 `ssh_exec` 会阻塞其他工具调用，会话本体在后台线程不受影响）；transcript 可能含密码/密钥（0600 权限但不自动清理）；`ssh_edit` 为非原子两次往返读写。完整审查记录（来源核验、实测数据、绕过复现）见 `other-MCPs/slepp-ssh-mcp/LOCAL-REVIEW.md`。入库保留 `README.md`/`LICENSE`/`pyproject.toml`/`src/`/`tests/`，剥离 `.github/` CI 与发布脚本。 |
 
 MCP 本体继续按 [AGENTS.md](AGENTS.md) 的「他人 MCP 下载规则」追踪入库，不适用安装目录模式。
 
@@ -302,8 +302,9 @@ MCP 本体继续按 [AGENTS.md](AGENTS.md) 的「他人 MCP 下载规则」追�
 | 2026-10-02 | [cheneternity/Zotero-Analytical-Workflow-Skills](https://github.com/cheneternity/Zotero-Analytical-Workflow-Skills) | `6b3202c` | ResearchVault 系列 7 个 Skill + 共享 `templates/`、`tools/`、`config.example.toml` |
 | 2026-11-14 | [wheresryan22/anatomy](https://github.com/wheresryan22/anatomy) | `1482e84` | `anatomy` 首次入库（当时剥离了示例构建产物） |
 | 2026-12-13 | 见下方各来源 | 见「已安装」表 | **改用安装目录模式**：`other-Skills/` 取消追踪；14 个现有条目更新为上游完整版并补全此前剥离的文件；新增 13 个。明细见 [docs/sync-install-dir-2026-12-13.md](docs/sync-install-dir-2026-12-13.md)。 |
+| 2026-12-13 | [slepp/ssh-mcp](https://github.com/slepp/ssh-mcp)；MIT | `37381dd`（2026-10-15，main，未发版） | `slepp-ssh-mcp` 更新：运行时只改了一处 schema 关键字（`oneOf` → `anyOf`），新增测试依赖组与 5 个用例。`extra_ssh_args` 的 `-F`/`-S` 绕过复测仍未修。见 [docs/version-check-slepp-ssh-mcp-2026-12-13.md](docs/version-check-slepp-ssh-mcp-2026-12-13.md)。 |
 
-2026-12-13 的逐项变化：
+2026-12-13 安装目录的逐项变化：
 
 - `ppt-master` 5.0.0 → **6.11.0**（`0bb7e2c`）。
 - `neat-freak` v3.0 → **v4.0.0**，上游已移除 `evals/`；`aihot` v1.5.4 → **v2.0.0**，`SKILL.md` 从 11.3 KB 精简到 3.5 KB。
@@ -316,7 +317,6 @@ MCP 本体继续按 [AGENTS.md](AGENTS.md) 的「他人 MCP 下载规则」追�
 ## 后续待办
 
 - 本机 `~/.codex/skills/` 与 `~/.cc-switch/skills/` 下的 10 个实体副本落后于安装目录。要统一版本，可把它们改成指向 `other-Skills/<name>` 的 junction，或按登记表重装。
-- `slepp-ssh-mcp` 上游已到 `37381dd`（2026-10-15），本地仍是 `28834a8`（v0.2.0）；更新前需按 `LOCAL-REVIEW.md` 重做安全审查，并确认 `extra_ssh_args` 绕过是否已修。
 - `slepp-ssh-mcp` 的 `extra_ssh_args` 黑名单绕过（`ssh -F` / `scp -S`）拟向上游提 issue，提交后在此登记链接。
 - 在 `doing/paper-deep-analyse/` 中继续优化 `paper-deep-analyse`，满意后再替换正式目录。
 - ResearchVault 遗留：MPSI 的机翻版附件需从 arXiv 补回英文原版后才能做正式全文归档。
