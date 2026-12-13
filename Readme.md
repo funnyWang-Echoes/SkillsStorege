@@ -332,7 +332,6 @@ MCP 本体继续按 [AGENTS.md](AGENTS.md) 的「他人 MCP 下载规则」追�
 - `slepp-ssh-mcp` 的 `extra_ssh_args` 黑名单绕过（`ssh -F` / `scp -S`）拟向上游提 issue，提交后在此登记链接。
 - 在 `doing/paper-deep-analyse/` 中继续优化 `paper-deep-analyse`，满意后再替换正式目录。
 - ResearchVault 遗留：MPSI 的机翻版附件需从 arXiv 补回英文原版后才能做正式全文归档。
-- **改写后的历史还没推送**：GitHub 上仍是旧历史，本地与远端已经分叉。推送要强推 `master`，并删除远端已并入的分支 `chore/check-others-skills-versions`；在此之前不要 `git pull` 或 `git fetch`，否则旧历史会被重新拉回本地。命令与注意事项见 [docs/decision-rewrite-history-2026-12-13.md](docs/decision-rewrite-history-2026-12-13.md)。
-- 强推之后，其他机器上的旧克隆（如 `C:\Users\c\` 那台）要重新克隆，不能再从旧克隆推送或合并。
+- 其他机器上的旧克隆（如 `C:\Users\c\` 那台）要重新克隆：历史已在 2026-12-13 改写并强推，不能从旧克隆推送或合并。
 - 确认一切正常后删除两个备份：`D:\SkillsStorege-history-backup-2026-12-13\`（212 MB，改写前的完整历史）和 `C:\Users\funnyWang\skills-backup-2026-12-13\`（84 MB，被替换的 harness 实体副本）。
 - `~/.zcode/skills` 与 `~/.claude/skills` 里有 6 个改动前就悬空的链接（见 [docs/sync-harness-repoint-2026-12-13.md](docs/sync-harness-repoint-2026-12-13.md)），是否清理由用户决定。

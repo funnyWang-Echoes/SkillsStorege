@@ -102,21 +102,30 @@ git-filter-repo 装在临时目录（`pip install --target`），没有改动系
 
 ## 结论
 
-**已完成（本地）**。他人 Skill 的旧版本已从 git 历史清除，`.git` 从 111 MB 降到 2.3 MB；`master` 的内容逐字节不变，自有内容的历史完整保留；仓库里只剩 `master` 一个分支，没有其他引用。
+**已完成（本地与远端）**。他人 Skill 的旧版本已从 git 历史清除，`.git` 从 111 MB 降到 2.3 MB；`master` 的内容逐字节不变，自有内容的历史完整保留；仓库里只剩 `master` 一个分支，没有其他引用。改写后的历史已于同日强推到远端（用户明确授权后执行），过程见下一节。
 
-**未完成（远端）**。改写后的历史还没有推送，GitHub 上仍是旧历史，本地与远端已经分叉。
+### 推送（2026-12-13）
+
+- 推送前 `git ls-remote origin`：远端只有两个引用，`master` 在 `88bd01e`（改写前的位置，这期间远端没有新提交），`chore/check-others-skills-versions` 在 `087ab16`。
+- 两条命令都先跑 `--dry-run`；并用错误的期望值试过，`--force-with-lease` 会拒绝（`! [rejected] … (stale info)`）。
+- 执行的命令和输出：
+
+  ```bash
+  git push --force-with-lease=master:88bd01e537a14f94be5200f49d0333c261d984d3 origin master
+  git push --force-with-lease=chore/check-others-skills-versions:087ab162d8af3cb89d141f155089cc6aa2d09d6a origin --delete chore/check-others-skills-versions
+  ```
+
+  ```text
+   + 88bd01e...76ec76b master -> master (forced update)
+   - [deleted]         chore/check-others-skills-versions
+  ```
+
+  期望值是推送前远端各自引用的提交；如果远端在这期间有新提交，命令会拒绝执行。
+- 推送后 `git ls-remote origin` 只剩 `refs/heads/master`（`76ec76b`）。本地 `master` 与 `origin/master` 一致，38 个提交、431 个对象，`.git` 2.3 MB，旧对象没有被拉回来。本次更新的提交在其后普通推送。
 
 ## 残留风险与下一步
 
-1. **推送前不要 `git fetch` / `git pull`**。本地已经没有旧对象，一 fetch 就会把整套旧历史重新拉回来。推送需要强推，并删除远端那个已并入的分支，否则旧历史在 GitHub 上仍然可达：
-
-   ```bash
-   git push --force-with-lease=master:88bd01e537a14f94be5200f49d0333c261d984d3 origin master
-   git push origin --delete chore/check-others-skills-versions
-   ```
-
-   `--force-with-lease` 带的期望值是改写前远端 `master` 的提交；如果远端在这期间有新提交，命令会拒绝执行。
-2. **其他机器上的旧克隆要重新克隆**（例如 `C:\Users\c\` 那台）。旧克隆里的历史与新的不兼容，从那里推送或合并会把旧历史带回来。
-3. GitHub 在强推之后不会立即回收旧对象，仓库体积统计可能要一段时间才更新；界面上通过旧提交哈希在一段时间内仍可能访问到。这次清除的是体积问题，不涉及密钥。
-4. 两个备份在确认一切正常后可以删除：`D:\SkillsStorege-history-backup-2026-12-13\`（212 MB，改写前的完整历史）和 `C:\Users\funnyWang\skills-backup-2026-12-13\`（84 MB，被替换的 harness 实体副本，见 [sync-harness-repoint-2026-12-13.md](sync-harness-repoint-2026-12-13.md)）。
-5. `.git/filter-repo/` 里的元数据（`already_ran`、`commit-map` 等，共几 KB）保留着；Codex 以后开新会话可能再建检查点引用，那类快照只包含当时被追踪的文件，不会再带进安装目录。
+1. **其他机器上的旧克隆要重新克隆**（例如 `C:\Users\c\` 那台）。旧克隆里的历史与新的不兼容，从那里推送或合并会把旧历史带回来。
+2. GitHub 在强推之后不会立即回收旧对象，仓库体积统计可能要一段时间才更新；界面上通过旧提交哈希在一段时间内仍可能访问到。这次清除的是体积问题，不涉及密钥。
+3. 两个备份在确认一切正常后可以删除：`D:\SkillsStorege-history-backup-2026-12-13\`（212 MB，改写前的完整历史）和 `C:\Users\funnyWang\skills-backup-2026-12-13\`（84 MB，被替换的 harness 实体副本，见 [sync-harness-repoint-2026-12-13.md](sync-harness-repoint-2026-12-13.md)）。
+4. `.git/filter-repo/` 里的元数据（`already_ran`、`commit-map` 等，共几 KB）保留着；Codex 以后开新会话可能再建检查点引用，那类快照只包含当时被追踪的文件，不会再带进安装目录。
