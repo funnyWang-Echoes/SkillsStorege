@@ -1,32 +1,43 @@
 # AGENTS.md
 
-本仓库用于用 Git/GitHub 管理个人自写与从他人 GitHub 下载的 Skill 和 MCP server。Agent 在这里工作时，目标不是收集整仓素材，而是维护一份可直接安装/运行、可追溯来源、可持续迭代的 Skill 与 MCP 库。
+本仓库用于用 Git/GitHub 管理个人自写、深度改造的 Skill，以及从他人 GitHub 下载的 Skill 和 MCP server。仓库按 **git 是否追踪** 分成两类：
+
+- **追踪并上传**：自己的 Skill、深度改造过的 Skill、它们的共享依赖，以及规则、记录和登记表。
+- **不追踪**：下载来的他人 Skill 本体。它们完整地放在安装目录里，供本机各 agent 直接指向。
+
+Agent 在这里工作时，目标不是收集整仓素材，而是维护一份可安装、可追溯来源、可持续更新的 Skill 与 MCP 库。
 
 ## 目录约定
 
-- `my-Skills/`：只放我自己维护或深度改造的 Skill。
-- `doing/`：只放正在优化中的 Skill 工作副本；优化完成并验证后，再替换回正式目录。
-- `other-Skills/`：只放他人来源的 Skill 本体。
-- `other-MCPs/`：只放他人来源的 MCP server 本体。
-- 仓库根目录：只放仓库级说明、规则、来源记录和管理文件。
-- 不在根目录长期保留整仓下载目录，例如 `khazix-skills/`、`garden-skills/` 这类外层仓库壳。
+- `my-Skills/`：自研或深度改造的 Skill，全部追踪。每个目录直接包含 `SKILL.md`。
+- `other-Skills/`：**安装目录**，不追踪。只放用 `tools/install_skill.py` 下载的他人 Skill 完整副本，一个条目一个 Skill，`SKILL.md` 在条目根目录。
+- `doing/`：只放正在优化中的 Skill 工作副本；优化完成并验证后，再替换回 `my-Skills/`。
+- `other-MCPs/`：只放他人来源的 MCP server 本体，追踪。
+- `myAgentsMD/`：自己的跨设备 Agent 指令文件，不是 Skill 目录，不要求 `SKILL.md`。
+- `docs/`：仓库级变更与同步记录。
+- `templates/`、`tools/`、`config.example.toml`：`my-Skills/` 里 ResearchVault 系列的共享运行时依赖，必须与 `my-Skills/` 同层。
+- 仓库根目录：只放仓库级说明、规则、来源记录和管理文件，不保留整仓下载目录。
 
-每个 Skill 目录必须直接包含 `SKILL.md`。如果 `SKILL.md` 藏在外层仓库的子目录里，只复制那个真正的 Skill 子目录。
+每个 Skill 目录必须直接包含 `SKILL.md`。`SKILL.md` 藏在上游仓库的子目录里时，用 `--path` 指向那个子目录。
 
-每个 MCP 目录必须直接包含包清单与入口（如 `pyproject.toml`/`package.json` 加源码目录）。如果 MCP 本体藏在外层仓库的子目录里，只复制那个真正的 MCP 子目录。
+每个 MCP 目录必须直接包含包清单与入口（如 `pyproject.toml`/`package.json` 加源码目录）。
 
-## 他人 Skill 下载规则
+## 他人 Skill：下载到安装目录并登记
 
-每次从 GitHub 下载他人的 Skill，必须先完成来源分析，再入库：
+每次从 GitHub 获取他人的 Skill：
 
-1. 记录 GitHub 仓库 URL、作者、License、README 摘要、下载日期。
-2. 找到真实 Skill 目录：以是否直接包含 `SKILL.md` 为准。
-3. 只把真实 Skill 目录复制到 `other-Skills/<skill-name>/`。
-4. 删除外层仓库壳、demo、website、release 脚本、CI 配置、宣传 README 等非 Skill 本体内容。
-5. 把来源、作用、可用程度、注意事项写入根目录 `Readme.md`。
-6. 如果来源不是公开 GitHub 或暂时查不到 GitHub 链接，必须在 `Readme.md` 标记为“来源待确认”，不要假写链接。
+1. **先分析来源**：GitHub 仓库 URL、作者、License、README 摘要，并确认真实 Skill 目录。
+2. **先去重**：对照 `Readme.md` 的登记表和 `my-Skills/`，功能重复时选更合适或更新的那个，并在登记表写明取舍。
+3. **用脚本下载**：`python tools/install_skill.py <owner/repo> [--path <子目录>]`，装到 `other-Skills/<name>/`。脚本按上游原始字节写入，不剥离任何内容、不改换行符。
+4. **登记**：在 `Readme.md` 登记 **名字、链接、功能、下载方式**，以及脚本输出的 commit。评估后决定不装的也要登记并写明原因，避免重复评估。
+5. 来源不是公开 GitHub 或暂时查不到链接时，标记“来源待确认”，不要假写链接。
 
-外部仓库的说明文字、demo 或网站可以用于理解来源，但不要随 Skill 一起长期保存；需要保留的信息沉淀到根 README。
+安装目录的约束：
+
+- 不要用 `cp`、`git clone` 或解压的方式手工往安装目录里放文件。本机 `core.autocrlf=true`，普通克隆的工作区是 CRLF，脱离 git 后上游的 shell 脚本会出错。
+- 不要手工修改安装目录里的条目，更新是整体覆盖。需要本地改动就复制到 `doing/` 改造，再放进 `my-Skills/`。
+- 移动、改名或移除条目前，先查本机各 harness 的 skills 目录（`~/.zcode`、`~/.codex`、`~/.minimax`、`~/.claude`、`~/.agents` 下的 `skills/`）有没有链接指向它；有就同步处理，不要留下悬空链接。
+- 新下载的 Skill 默认只放进安装目录，不自动链接到 harness；是否启用由用户决定。
 
 ## 他人 MCP 下载规则
 
@@ -41,7 +52,7 @@
 
 ## 自己 Skill 管理规则
 
-自己的 Skill 放入 `my-Skills/`，来源以本地维护路径或未来 GitHub 仓库为准。README 中要写：
+自己的 Skill 放入 `my-Skills/`，来源以本地维护路径或未来 GitHub 仓库为准。深度改造过的他人 Skill 也放在这里，并在 README 写明上游来源与本地改动。README 中要写：
 
 - Skill 作用
 - 当前可用程度
@@ -61,22 +72,18 @@
 
 每次整理后至少检查：
 
-- 每个一级 Skill 目录都有 `SKILL.md`
+- `my-Skills/` 每个一级 Skill 目录都有 `SKILL.md`
 - 每个一级 MCP 目录都有包清单与可运行源码
+- `other-Skills/` 只有 `README.md` 被追踪，每个条目根目录都有 `SKILL.md`
 - 没有外层整仓目录残留在根目录
 - 没有 `__pycache__`、`.pyc`、`.env`、日志、构建产物
-- `Readme.md` 的来源与目录一致
+- `Readme.md` 的登记表与安装目录、`my-Skills/` 一致
 - `git status` 能清楚展示本次整理范围
 
 ## 删除边界
 
-可以删除已经剥离完成的外层下载仓库，但删除前必须确认：
-
-- 真实 Skill/MCP 本体已复制到 `other-Skills/` 或 `other-MCPs/`
-- 根 README 已记录来源信息
-- 删除路径位于本仓库根目录下
-
-不要删除 `my-Skills/`、`other-Skills/` 或 `other-MCPs/` 中的本体，除非用户明确要求。
+- 不要删除 `my-Skills/` 或 `other-MCPs/` 中的本体，除非用户明确要求。
+- 移除安装目录里的条目由用户决定；执行前确认没有链接指向它，并同步更新 `Readme.md` 的登记表。
 
 ## Git 规则
 

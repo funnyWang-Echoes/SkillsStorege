@@ -1,20 +1,16 @@
 # SkillsStorege
 
-这个仓库用来管理可复用的 Agent Skill 与 MCP server。目录分成几类：
+这个仓库管理可复用的 Agent Skill 与 MCP server，按 **git 是否追踪** 分成两类：
 
-- `my-Skills/`：我自己维护或深度改造的 Skill。
-- `other-Skills/`：从他人 GitHub 或外部来源整理来的 Skill，只保留可直接使用的 Skill 本体。
-- `other-MCPs/`：从他人 GitHub 或外部来源整理来的 MCP server，只保留可直接运行/安装的 MCP 本体（源码、包清单、测试、README、License）。
-- `doing/`：正在优化中的 Skill 工作副本，优化完成后再替换回 `my-Skills/` 或 `other-Skills/`。
-- `myAgentsMD/`：我自己的跨设备 Agent 指令文件，用于迁移和同步个人协作偏好；它不是 Skill 目录，不要求包含 `SKILL.md`。
-- `docs/`：仓库级变更与同步记录（已纳入 git 追踪）。每次跨设备同步、版本检查、来源核验后追加一条 `docs/<event>-<date>.md`，保留证据链便于事后追溯。索引见 [docs/README.md](docs/README.md)。
+- **追踪并上传**：自己的 Skill、深度改造过的 Skill、它们的共享依赖，以及规则、记录和登记表。
+- **不追踪**：下载来的他人 Skill 本体。它们完整地放在安装目录 `other-Skills/` 里，本机各 agent 直接指向那里。
 
-整理原则见 [AGENTS.md](AGENTS.md)。核心规则是：外部仓库下载后先分析来源，再剥离外层，只保留包含 `SKILL.md` 的真实 Skill 目录（或等价的 MCP 本体）；来源、作用、可用程度统一记录在本文件。
+整理原则见 [AGENTS.md](AGENTS.md)。核心规则是：他人的 Skill 用 `tools/install_skill.py` 完整下载到安装目录，不剥离、不入 git，来源与下载方式登记在本文件；自己的 Skill 留在 `my-Skills/`，照常追踪上传。
 
 ## 当前结构
 
 ```text
-my-Skills/
+my-Skills/                   # 自研 + 深度改造，全部追踪
   agent-trajectory-analysis/
   paper-close-reading/
   paper-deep-analyse/
@@ -22,52 +18,32 @@ my-Skills/
   sim-agent-research/
   workspace-bootstrap/
   xhs-knowledge-skill/
-doing/
-  paper-deep-analyse/          # paper-deep-analyse 优化工作副本
-myAgentsMD/
-  AGENTS.md
-other-MCPs/
-  slepp-ssh-mcp/
-other-Skills/
-  aihot/
-  anatomy/
-  autoresearch/
-  beautiful-article/
-  gpt-image-2/
-  hv-analysis/
-  kb-retriever/
-  khazix-writer/
-  neat-freak/
-  ppt-master/
-  research-vault-ingest-orchestrator/
+  research-vault-ingest-orchestrator/      # 以下 8 个是深度改造的他人 Skill
   research-vault-knowledge-maintainer/
   research-vault-literature-retrieval/
-  storage-analyzer/
-  web-design-engineer/
-  web-video-presentation/
-  video-shotcraft/
-  xiaohongshu-skills/
   zotero-analytical-writer/
   zotero-collection-manager/
   zotero-data-fetcher/
   zotero-fulltext-archiver/
-templates/                   # 共享模板（ResearchVault 导入时复制进用户的 Vault/模板/）
-tools/                       # 共享 Python 工具（只读 fetch、校验器、MinerU runner、vault 初始化）
-config.example.toml          # ResearchVault 本地配置样例（真实 config.toml 已被 .gitignore）
+  autoresearch/
+doing/
+  paper-deep-analyse/        # paper-deep-analyse 优化工作副本
+myAgentsMD/
+  AGENTS.md
+other-MCPs/
+  slepp-ssh-mcp/
+other-Skills/                # 安装目录：不追踪，只有 README.md 例外
+  README.md
+  <27 个他人 Skill 的完整副本，见下方登记表>
+templates/                   # ResearchVault 共享模板
+tools/                       # ResearchVault 共享 Python 工具 + install_skill.py
+config.example.toml          # ResearchVault 本地配置样例
+docs/                        # 仓库级变更与同步记录，索引见 docs/README.md
 ```
 
-`templates/`、`tools/`、`config.example.toml` 不是 Skill 目录（不含 `SKILL.md`），是 `research-vault-*` 与 `zotero-*` 这 7 个 Skill 的**共享运行时依赖**：Skill 正文用 `../../templates/`、`tools/xxx.py` 这类相对路径引用它们，因此必须与 `other-Skills/` 处于同一层，不能拆到各自的 Skill 目录里。详见下面「ResearchVault 系列」一节。
+`templates/`、`tools/`、`config.example.toml` 不是 Skill 目录，是 `my-Skills/` 中 ResearchVault 系列 7 个 Skill 的**共享运行时依赖**：Skill 正文用 `../../templates/`、`tools/xxx.py` 这类相对路径引用它们，因此必须与 `my-Skills/` 处于同一层。
 
-上面的结构树只列本体已入库的目录。`archify`（按需拉取）与 `grill-me` / `grilling`（来源待确认）都不入库，因此不出现在结构树里，只在「登记未入库的 Skill」一节登记。
-
-本机安装拓扑（2026-11-14 核验，本机 `C:\Users\funnyWang\`，仓库 `D:\SkillsStorege\`）：
-
-- `C:\Users\funnyWang\.zcode\skills\`：**混合**。仓库来源的 Skill（`research-vault-*`、`zotero-*`、`xhs-knowledge`、`xiaohongshu-skills`）是指向本仓库的 junction；其余多为指向 `~/.codex/skills/` 或第三方目录的 junction。
-- `C:\Users\funnyWang\.codex\skills\`：多为**实体副本**，与仓库没有链接关系、不会自动刷新，仓库更新后必须手动重同步；`video-shotcraft` 是指向本仓库的符号链接。
-- `C:\Users\funnyWang\.minimax\skills\`：MiniMax Code 的全局 Skill 目录，2026-11-14 前为空。
-- 新入库的 `anatomy` 在上述三处均为 junction → `D:\SkillsStorege\other-Skills\anatomy`，仓库改动即时生效。
-
-`docs/sync-harness-installs-2026-09-19.md` 记录的是另一台机器（`C:\Users\c\`）的拓扑，其结论（Codex 侧实体副本等）不适用于本机，以本节为准。
+2026-12-13 起 `other-Skills/` 不再被 git 追踪：此前入库的 14 个他人 Skill 从索引移除（磁盘文件保留，随后更新为上游完整版），追踪的文件数从 14,518 降到 140。旧版本仍可在 git 历史中找到（提交 `f462df8` 之前）。
 
 ## 个人 Agent 指令
 
@@ -81,11 +57,13 @@ config.example.toml          # ResearchVault 本地配置样例（真实 config.
 
 三处都是**实体副本**，改动母本后必须手动重新分发，命令为 `cp myAgentsMD/AGENTS.md <目标路径>`。分发后核对 md5 与母本一致。同步记录见 [docs/sync-agents-protocol-2026-10-01.md](docs/sync-agents-protocol-2026-10-01.md)。
 
-## 我自己的 Skills
+## 我自己的 Skills（`my-Skills/`，追踪）
+
+### 自研
 
 | Skill | 作用 | 来源 | 可用程度 |
 |---|---|---|---|
-| `paper-deep-analyse` | 对论文做逐段精读、论证链重建、实验/代码审计、相关工作发散，并生成 HTML 深度报告。 | 自有维护版本 | 可用；已完成 A-F 优化（单一阈值源、合并 references、修脚本 bug、阶段化工作流、解耦 subagent、SKILL.md 减负）。当前优化副本在 `doing/paper-deep-analyse/`。 |
+| `paper-deep-analyse` | 对论文做逐段精读、论证链重建、实验/代码审计、相关工作发散，并生成 HTML 深度报告。 | 自有维护版本 | 可用；已完成 A-F 优化（单一阈值源、合并 references、修脚本 bug、阶段化工作流、解耦 subagent、SKILL.md 减负）。当前优化副本在 `doing/paper-deep-analyse/`，比正式目录新（2026-07-17），尚未替换回去。 |
 | `paper-close-reading` | 带注释的论文逐段双语精读。一边读一边分析——每段先给中文翻译，再给即时分析（这段在论证什么、怎么连接前段、有没有问题），疑问有 ID 追踪并在被回答时显式标记呼应。代码对照放文末附录，图表从 MinerU 解析结果嵌入。 | 自有维护版本 | 可用；已通过 3 篇论文测试（Aurora CVPR2025 有代码 / MacTok CVPR2026 无代码 / DeCo CVPR2026 有代码+Table 全重建）。3 个 reference case 在 `references/example-cases/`。 |
 | `sim-agent-research` | 调研仿真软件的 Agent 化生态，包括接口、MCP、Skill、论文、接入难度和可用性复核。 | 自有维护版本 | 较可用；适合系统性调研，但执行成本较高，依赖联网检索质量。 |
 | `agent-trajectory-analysis` | 分析 Agent 实验轨迹日志，按阶段复盘工具调用、关键结果、失败点和改进方向。 | 自有维护版本 | 可用；偏分析模板型，适合 JSON/JSONL 轨迹复盘。 |
@@ -93,13 +71,15 @@ config.example.toml          # ResearchVault 本地配置样例（真实 config.
 | `research-progress` | 中文版「科研进展 / 工作进展」写作助手：把碎片化实验记录 / 周工作流水整理成结构完整、数据驱动、低 AI 味的进展文档。覆盖探索性实验小结、科研月报（导师/委员会）、文献分析、综合 Benchmark 报告、工作周报、项目进展汇报六类。 | 自有维护版本（科研写法借鉴 `E:\WSL and SSH remote download\geo_project` 高质量范文 + LobeHub `progress-report` 结构；周报写法借鉴现有进展类 Skill 与成熟周报 Prompt） | 可用（v0.2.0）；零外部依赖，纯提示词 + 模板驱动。已实测：周报删除「能力成长」节、下周计划为纯任务条目（无周次/可交付物/数字）、本周进展支持数据统计密集型子节、价值按科研/产业场景分类。待补：HTML/Word 导出。 |
 | `xhs-knowledge-skill` | xhs-knowledge：把小红书收藏页笔记批量采集并整理成可直接拖入 Obsidian / Typora / VS Code / Logseq / Joplin 的结构化 MD 文档。支持图文 + 视频笔记（视频不下载，但 MD 保留源链接）；图片下载到本地并以标准 Markdown 语法引用；4 类模板（paper / skill / project / blog）由子代理读图 OCR 后分类渲染。 | 自有维护版本（`chrome_launcher.py` / `cdp_publish.py` / `feed_explorer.py` 衍生自 `Angin/Post-to-xhs`；业务脚本 export_collection / fetch_note_detail / download_images / render_markdown / transcode_for_ocr 为本仓库自研）。SKILL.md frontmatter `metadata.source` 自述为「本仓库自研（基于 Angin/Post-to-xhs CDP 流程裁剪）」。 | 较可用；已在多轮 retest（v3/v4/v5 + `retest_2026-08-09`）中验证导出、详情抓取、图片下载、OCR 转码、4 类渲染均工作。**风控风险**：自动化抓取可能被限流/封号，建议只用测试号、慢节奏（≥1.5s/条）；视频不下载（sign 时效），评论不抓。需 Python 3.10+、Chrome、CDP 9222；可选 `python-magic-bin`（Windows fallback）。 |
 
-## 他人 / 外部 Skills
+### 深度改造
 
-### ResearchVault 系列（同一来源，7 个 Skill + 共享 templates/tools）
+#### ResearchVault 系列（同一来源，7 个 Skill + 共享 templates/tools）
 
-来源：[cheneternity/Zotero-Analytical-Workflow-Skills](https://github.com/cheneternity/Zotero-Analytical-Workflow-Skills)，2026-10-02 入库（拉取时上游 `main` HEAD，634 stars / 46 forks / 23 commits）。**License：上游仓库没有 LICENSE 文件**，README 也未声明许可，按「未声明许可」处理：可用于本地个人使用，二次分发前需向作者确认。
+来源：[cheneternity/Zotero-Analytical-Workflow-Skills](https://github.com/cheneternity/Zotero-Analytical-Workflow-Skills)，上游 HEAD `6b3202c`（2026-09-30，2026-12-13 核对未变），752 stars / 52 forks。**License：上游仓库没有 LICENSE 文件**，README 也未声明许可，按「未声明许可」处理：可用于本地个人使用，二次分发前需向作者确认。
 
 **它是什么**：一套「Zotero → MinerU 全文 → 精读笔记 → 跨论文知识层 → 文献检索」的完整流水线，由一个编排 Skill 串起 6 个专职 Skill。上游约定固定 Vault 布局（`01knowledge/02vault/03fulltext/模板`），本仓库已本地化为 `知识库/论文笔记/论文全文/模板`（见下「适配要点」）。身份主键固定为 `zotero_key`（父条目）+ `pdf_key`（PDF 附件），标题只用于人工核对。
+
+因为带本地化改动，这 7 个 Skill 自 2026-12-13 起从 `other-Skills/` 迁到 `my-Skills/` 继续追踪；`~/.zcode/skills/` 下对应的 7 个 junction 已同步重指。
 
 | Skill | 作用 | 可用程度 |
 |---|---|---|
@@ -111,13 +91,13 @@ config.example.toml          # ResearchVault 本地配置样例（真实 config.
 | `zotero-fulltext-archiver` | 把 PDF 转成 `论文全文/<collection>/<zotero_key>.md`，图片归到同目录 `images/<zotero_key>/`，记 PDF 的 SHA-256。后端无关设计，本机用 `tools/run_pymupdf_markdown.py`（pymupdf4llm）。 | 外部可用；**本机全量实测通过**（20 页 / 34 图 / 0 缺失 / `page_mapping: direct`），MinerU 不再是硬依赖；机翻源 PDF 会被 `source_warning` 标记并禁止作为原文证据层。 |
 | `zotero-collection-manager` | 批量 / 小批量调度器，带状态模型（`COMPLETE` / `PARTIAL_FULLTEXT_MISSING` / `PARTIAL_NOTE_MISSING` / `IMAGES_INVALID` / `PDF_NOT_FOUND` / `MINERU_FAILED` / `KEY_CONFLICT` / `PERMANENTLY_IGNORED`）。 | 外部可用；与 orchestrator 共用同一套身份与增量规则。 |
 
-**入库形态（与常规单 Skill 不同，需注意）**：这套包不是「一个目录一个 SKILL.md」的形态。7 个 Skill 本体放在 `other-Skills/<name>/`，而它们**共用**的 `templates/`（论文精读模板 + 6 个知识库模板）、`tools/`（5 个 Python 工具）、`config.example.toml` 放在**仓库根**——因为 Skill 正文用 `../../templates/`、`tools/xxx.py` 这类相对路径引用它们，只有保持 `other-Skills/` 同层才能解析。已程序化核验：全部相对链接 0 断链。
+**入库形态**：7 个 Skill 本体在 `my-Skills/<name>/`，共用的 `templates/`（论文精读模板 + 6 个知识库模板）、`tools/`（ResearchVault 的 6 个 Python 工具）、`config.example.toml` 在**仓库根**，因为 Skill 正文用 `../../templates/`、`tools/xxx.py` 引用它们。
 
 **入库时的适配改动**：
 
-- `tools/check_environment.py` 第 45 行原本硬编码上游布局 `skills/<name>/scripts/...`，改为 `other-Skills/<name>/scripts/...`；否则该检查项恒为 FAIL。
-- 剥离了 `tests/test_portability.py`（274 行）与 `tools/check_retrieval_sync.py`：两者都断言上游 `skills/` 目录结构（`sys.path.insert(... skills/research-vault-.../scripts)`、`ROOT / "skills/..."`），扁平入库后必然 ImportError / 断言失败；它们属于上游 CI 与 release 同步资产，不是 Skill 运行所需。
-- 其余剥离：`.github/`、`INSTALL.md`、`README.md`（上游宣传/安装说明）、`config.example.toml` 之外的配置样例、`.gitignore`。
+- `tools/check_environment.py` 查找知识层校验器的路径随目录调整为 `my-Skills/research-vault-knowledge-maintainer/scripts/...`。
+- 剥离了 `tests/test_portability.py`（274 行）与 `tools/check_retrieval_sync.py`：两者都断言上游 `skills/` 目录结构，扁平入库后必然 ImportError / 断言失败；它们属于上游 CI 与 release 同步资产，不是 Skill 运行所需。
+- 其余剥离：`.github/`、`INSTALL.md`、`README.md`（上游安装与宣传说明）、`config.example.toml` 之外的配置样例、`.gitignore`。
 - `.gitignore` 增补 `config.toml` 与 `.venv/`：`init_vault.py` 会生成含本机绝对路径的 `config.toml`，不能提交。
 
 **适配要点（2026-10-03 已完成本地化 local-1.0，详见 [docs/localize-researchvault-2026-10-03.md](docs/localize-researchvault-2026-10-03.md)）**：
@@ -128,105 +108,217 @@ config.example.toml          # ResearchVault 本地配置样例（真实 config.
 - **逃逸路径绝对化**：skill 以 Junction 挂载到 `C:\Users\funnyWang\.zcode\skills\` 后 `../../templates/`、`tools/` 无法相对解析，5 处改为 `D:/SkillsStorege/...` 绝对路径。
 - **章节序冲突消解**：writer 的强制章节序改为仅 bundled fallback 生效；vault 自有模板为结构权威。vault 侧新增融合模板 `模板/论文精读模板.md`（用户 Zotero笔记模板 的正文骨架 + 10 个内联字段 + 上游模板的方法分析/数据来源/结论引用配对 + `zotero_key`/`pdf_key`/`fulltext_path` 身份字段）。
 - **转换后端落地**：MinerU 未安装不再阻塞——新增 `tools/run_pymupdf_markdown.py`（pymupdf4llm 1.28.2，无网络无 GPU，逐页 `<!-- page N -->` 标记 → `page_mapping: direct`，图片抽取核验，SHA-256 溯源，机翻源 PDF 检测）。实测 20 页论文 `PYMUPDF_COMPLETED_CLEAN`、34 图 0 缺失。
-- **验证**：`check_environment.py` 真实 vault 配置下 `PASS (0 failures)`；两个 validator 对真实 vault 全 PASS。
+- **验证**：`check_environment.py` 真实 vault 配置下 `PASS (0 failures)`；两个 validator 对真实 vault 全 PASS。2026-12-13 迁入 `my-Skills/` 后复测结果相同。
 - **遗留**：MPSI 的 Zotero 附件是 GPT-Academic 机翻版且原文件已不在存储目录，需从 arXiv 补回英文原版后才能做正式全文归档；上游更新需按 docs 文件的改动清单重新移植。
 
-### 其他外部 Skill
+#### autoresearch
 
 | Skill | 作用 | 来源 | 可用程度 |
 |---|---|---|---|
-| `aihot` | 查询 AI HOT 中文 AI 资讯、日报、精选条目和关键词动态。 | [KKKKhazix/khazix-skills](https://github.com/KKKKhazix/khazix-skills) | 外部可用；当前上游版本 **v1.5.4**（2026-08-26 同步），frontmatter 含 `metadata.version` 与 License (MIT)；SKILL.md 新增「安全边界」「用途许可边界」两节；仓库附 `install.sh`、`agents/openai.yaml`、`manifest.sha256`、`references/{api,errors,sync}.md`。依赖 `aihot.virxact.com` 公共 v1 API。 |
-| `anatomy` | 把技术概念做成「真实存在的机器」的交互式等轴测 SVG 插图：几十个小实体零件 + 四色调明暗 + 正确遮挡顺序 + 带标题/提示/实时读数的卡片 + 缓动动效；可在同一等轴测相机内叠加 WebGL 着色器（火焰、尾焰、水面、聚焦光），也支持打印 A4 PDF 与发布到社区画廊。 | [wheresryan22/anatomy](https://github.com/wheresryan22/anatomy)；MIT；作者 `wheresryan22`；27,205 stars / 2,301 forks；**仓库根即真实 Skill**（含 `SKILL.md`）；当前上游 HEAD `1482e84`（2026-10-18，`Printable sheets: A4 and Letter PDFs from any figure (#126)`）；2026-11-14 入库。 | 外部可用（已实测构建）；**零依赖**，只用 Node 内置模块，要求 Node ≥ 20.10（本机 v22.16.0 ✓）与 Chrome/Chromium（自检与导 PDF 用，本机已装 ✓）。**入库时剥离了可再生构建产物**：上游提交的 16 个示例 `.html` 与 9 个 `.pdf`（共约 25.7 MB / 整仓 27.6 MB）未入库；需要时用 `node examples/<name>/build.mjs`（加 `--light` 出浅色版）重建页面、`node scripts/print.mjs` 重新导出 PDF。 |
-| `autoresearch` | 自主实验研究循环：agent 反复「改一个变量 → commit → 跑 → 读指标 → keep/discard → advance/reset」，直到预算耗尽或达标。适用于有单一自动指标、可自动运行、可 git 版本化的多轮优化任务（模型评测、仿真调参、超参/架构搜索）。 | 本地 SKILL.md 泛化自 [karpathy/autoresearch](https://github.com/karpathy/autoresearch)（上游 HEAD `228791f`）。2026-07-24 入库时引用源为 [letsgetai/agent-skills](https://github.com/letsgetai/agent-skills)，但该仓库 GitHub 当前仍返回 404，作者与 License 无法核验；上游血缘以 `karpathy/autoresearch` 为准。 | 外部可用（未实测）；要求项目内有可自动测量的单一指标和可 git 化的代码。**已本地化（local-0.2.0）**：删除 `experiment-hygiene`、`eval-harness` 等缺失配套 skill 引用，并补 `results/` git 口径、中断恢复协议、baseline 抓取验证、平台执行说明；修改记录见 `other-Skills/autoresearch/LOCAL-EDIT.md`。 |
-| `hv-analysis` | 横纵分析法深度研究，用纵向历史和横向竞品/同类对比生成系统性研究报告。 | [KKKKhazix/khazix-skills](https://github.com/KKKKhazix/khazix-skills) | 外部可用，偏长报告工作流。 |
-| `khazix-writer` | 按“数字生命卡兹克”公众号风格写长文。 | [KKKKhazix/khazix-skills](https://github.com/KKKKhazix/khazix-skills) | 外部可用，风格强，不适合通用写作。 |
-| `neat-freak` | 会话结束后对项目文档、AGENTS/CLAUDE 规则和记忆做同步清理。 | [KKKKhazix/khazix-skills](https://github.com/KKKKhazix/khazix-skills) | 外部可用，适合阶段收尾。当前上游版本 **v3.0**（2026-08-26 同步，commit `2b4a645 neat-freak v3.0`），description 改为 "Knowledge and governance closeout"，新增 middle-tier triggers、light path for small projects、generic platform fallback；附带 `evals/` 完整评测套件（11 个 fixture project）与 `scripts/audit-inventory.sh`。 |
-| `storage-analyzer` | macOS/Windows 只读存储扫描，生成可操作的 HTML 清理报告。 | [KKKKhazix/khazix-skills](https://github.com/KKKKhazix/khazix-skills) | 外部可用；涉及删除建议时需要人工确认。 |
-| `beautiful-article` | 把 URL/PDF/DOCX/Markdown/纯文本等素材编辑设计成可离线分享的单文件 HTML 网页文章。 | [ConardLi/garden-skills](https://github.com/ConardLi/garden-skills) | 外部可用；流程含多次确认和审阅，适合长文网页化。 |
-| `gpt-image-2` | GPT Image 2 图像生成/编辑提示与本地调用工作流。 | [ConardLi/garden-skills](https://github.com/ConardLi/garden-skills) | 外部可用；依赖图像模型/API 或宿主生图能力。 |
-| `kb-retriever` | 本地知识库渐进式检索与问答，支持 PDF/Excel 等文件处理规则。 | [ConardLi/garden-skills](https://github.com/ConardLi/garden-skills) | 外部可用；效果依赖知识库索引质量。 |
-| `web-design-engineer` | 生成高质量网页、仪表盘、原型、交互演示和数据可视化。 | [ConardLi/garden-skills](https://github.com/ConardLi/garden-skills) | 外部可用；适合视觉前端产物。当前上游版本 **v1.3.0**（2026-08-26 同步，commit `0886299 docs(readme): sync download links for web-design-engineer v1.3.0`），manifest 1.2.2 → 1.3.0；新增 five-dial Design Read、preservation-aware redesigns、contextual failure patterns；`references/` 增 5 个文档（block-library / browser-acceptance / design-calibration / failure-patterns / redesign-protocol）。 |
-| `web-video-presentation` | 把文章/口播稿做成点击驱动的 16:9 网页演示，可用于录屏视频。 | [ConardLi/garden-skills](https://github.com/ConardLi/garden-skills) | 外部可用；适合视频化演示，流程较重。 |
-| `ppt-master` | 多角色协作式 PPT 生成系统，把 PDF/DOCX/URL/Markdown 转为 SVG 页面并导出 PPTX。 | [hugohe3/ppt-master](https://github.com/hugohe3/ppt-master)；MIT；作者 `hugohe3`；**真实 Skill 路径为 `skills/ppt-master/SKILL.md`（不在仓库根）**；首次入库 commit `4e57f2f7`（2026-03-20，refactor: migrate to skill-based architecture）；当前上游 HEAD `ebd74d1f`（2026-08-25），版本 **v5.0.0**。 | 外部可用；能力完整但体量较大（~95M / 12,925 文件），使用前应按其依赖和流程做实测。**v5.0.0 架构变化（2026-08-26 同步）**：从 v2 串行 pipeline（542 行 SKILL.md）改为路由式架构（79 行 SKILL.md + `workflows/routing.md` + `workflows/profiles/*` + `workflows/stages/*` + `workflows/governance/*`）。SKILL.md 第 2 步强制调用 `scripts/attribution_guard.py`（已随同步入库）；新增 `pptx-shape-authoring`、`pptx-effects`、`pptx-gradients`、`pptx-transitions` 等原生 PPTX 能力；`templates/` 增 `styles/`、`decks/`、`scaffolds/`、`schemas/`、`sounds/` 5 类；`brands/` 从 12 增至 18。**架构变更**：v2 时代的 8 个工作流文件（create-brand、customize-animations、generate-audio、live-preview、resume-execute、topic-research、verify-charts、visual-review）在 v5 中被路由表替代，调用方式显著变化。 |
-| `video-shotcraft` | 用 104 张镜头配方卡、Remotion demo/模板、真实页面截图、2.5D 运镜、节奏卡点和音频素材制作电影感产品/宣传视频；v3 起含剪映工程导出能力。 | 作者 Yihao；[Vincentwei1021/video-shotcraft](https://github.com/Vincentwei1021/video-shotcraft)；Apache-2.0。 | 外部可用；2026-08-26 同步到上游 HEAD `d9ffa6d3`，副本 ~53M / 889 文件（已排除上游 `.git/` 184M）。新增 `demos/` 镜头参考实现、`gallery/` 海报与源码、`jianying-export/` 剪映工程导出（5 文件）、`assets/lib/ClipCard.tsx`、`assets/scripts/smoke-render-demos.py`、`package.json`/`package-lock.json`。依赖 Node/Remotion/浏览器等运行环境。音频授权和仍需核验的素材见 `assets/audio/ATTRIBUTION.md`。 |
-| `xiaohongshu-skills` | RedBookSkills：小红书图文/视频自动发布 + 内容检索与互动（搜索、详情、评论/回复、点赞收藏、主页快照、内容数据看板）。基于 Chrome DevTools Protocol 驱动浏览器。 | [white0dew/XiaohongshuSkills](https://github.com/white0dew/XiaohongshuSkills)；MIT（Copyright 2026 angiin）；仓库根即 Skill 本体，`SKILL.md` 中 `metadata.name=RedBookSkills` / `metadata.source=Angiin/Post-to-xhs` 与 GitHub 仓库名/作者不一致，实际以 GitHub 仓库为准。 | 外部可用（未实测）；**平台风控风险高**，建议只在测试号、小流量、人工复核标题/正文/素材后再发布；仅在 Windows + Python 3.10+ + Chrome 上验证过。剥离了 `README.md`/`LICENSE`/`AGENTS.md`/`.github`/`docs`/`images`/`public`/`assets`/`todo.md` 等外层仓库壳，只保留 `SKILL.md`、`requirements.txt`、`config/accounts.json.example`、`scripts/`。 |
+| `autoresearch` | 自主实验研究循环：agent 反复「改一个变量 → commit → 跑 → 读指标 → keep/discard → advance/reset」，直到预算耗尽或达标。适用于有单一自动指标、可自动运行、可 git 版本化的多轮优化任务（模型评测、仿真调参、超参/架构搜索）。 | 本地 SKILL.md 泛化自 [karpathy/autoresearch](https://github.com/karpathy/autoresearch)（上游 HEAD `228791f`，2026-12-13 核对未变，无 LICENSE）。2026-07-24 入库时引用源为 [letsgetai/agent-skills](https://github.com/letsgetai/agent-skills)，但该仓库 GitHub 当前仍返回 404，作者与 License 无法核验；上游血缘以 `karpathy/autoresearch` 为准。 | 外部可用（未实测）；要求项目内有可自动测量的单一指标和可 git 化的代码。**已本地化（local-0.2.0）**：删除 `experiment-hygiene`、`eval-harness` 等缺失配套 skill 引用，并补 `results/` git 口径、中断恢复协议、baseline 抓取验证、平台执行说明；修改记录见 `my-Skills/autoresearch/LOCAL-EDIT.md`。 |
 
-## 登记未入库的 Skill
+## 安装目录 `other-Skills/`（不追踪）
 
-这一节登记**存在于本机但不在本仓库**的 Skill，分两类：**按需拉取**（本体带自更新通道或体积远超本体，不入库，用时从上游拉）与**来源待确认**（本机有副本、公开上游未定位，因此没有可登记的拉取命令）。
+下载来的他人 Skill 完整放在这里，供本机各 agent 直接指向。
 
-### 按需拉取（本体不入库）
+- 一个条目一个 Skill，`SKILL.md` 在条目根目录，内容与上游逐字节一致（不剥离、不改换行符）。
+- 安装和更新只用 `tools/install_skill.py`：`python tools/install_skill.py <owner/repo> [--path <子目录>] [--name <目录名>]`。加 `--from <本地克隆>` 可离线安装，加 `--dry-run` 只看会装哪个 commit。脚本会保留条目里的 `tmp/` 和 `.env` 本地运行时状态，并在替换掉 `node_modules` 时提示重装依赖。
+- 不要手工改条目，更新是整体覆盖。
+- 新下载的 Skill 默认只放进安装目录，不自动链接到 harness。
 
-本体带自更新通道、或真实本体与大量非 Skill 内容混在同一仓库、体积远超本体时，入库快照会持续与上游漂移，因此改为按需从上游 URL 拉取。核验证据见 [docs/source-verify-archify-2026-09-19.md](docs/source-verify-archify-2026-09-19.md)。
+### 本机挂载拓扑（2026-12-13 核验，`C:\Users\funnyWang\`，仓库 `D:\SkillsStorege\`）
 
-| Skill | 作用 | 来源 | 按需拉取方式 |
+指向**本仓库**的链接：
+
+| 位置 | 类型 | 目标 |
+|---|---|---|
+| `~/.zcode/skills/research-vault-*`（3 个）、`zotero-*`（4 个） | Junction | `D:\SkillsStorege\my-Skills\<name>` |
+| `~/.zcode/skills/xhs-knowledge` | 符号链接 | `D:\SkillsStorege\my-Skills\xhs-knowledge-skill` |
+| `~/.zcode/skills/anatomy`、`~/.codex/skills/anatomy`、`~/.minimax/skills/anatomy` | Junction | `D:\SkillsStorege\other-Skills\anatomy` |
+| `~/.zcode/skills/xiaohongshu-skills` | 符号链接 | `D:\SkillsStorege\other-Skills\xiaohongshu-skills` |
+| `~/.codex/skills/video-shotcraft` | 符号链接 | `D:\SkillsStorege\other-Skills\video-shotcraft` |
+
+这些链接指向的条目在安装目录里原地更新，仓库改动即时生效。
+
+**不指向本仓库的实体副本**：`~/.codex/skills/` 下的 `aihot`、`beautiful-article`、`gpt-image-2`、`hv-analysis`、`khazix-writer`、`neat-freak`、`ppt-master`、`storage-analyzer`、`web-design-engineer`、`web-video-presentation` 是独立副本（`~/.claude/skills/` 经 `~/.cc-switch/skills/` 链到其中 4 个）。它们不会随安装目录更新，2026-12-13 核对时 10 个全部落后于安装目录（如 `web-design-engineer` 1.2.1 对 1.3.1、`ppt-master` 5.0.0 对 6.11.0）。
+
+`docs/sync-harness-installs-2026-09-19.md` 记录的是另一台机器（`C:\Users\c\`）的拓扑，其结论不适用于本机，以本节为准。
+
+## 他人 Skill 登记表
+
+每条登记四项：**名字、链接、功能、下载方式**，另附已装的 commit。链接指向安装时的那个 commit，可精确回溯。
+
+下载方式里 `install` 是 `python tools/install_skill.py` 的简写，例如 `install wheresryan22/anatomy` 即 `python tools/install_skill.py wheresryan22/anatomy`。要钉住某个版本加 `--ref <tag或commit>`。
+
+### 已安装（27 个，2026-12-13）
+
+写作与研究
+
+| 名字 | 链接 | 功能 | 下载方式 | 已装 |
+|---|---|---|---|---|
+| `hv-analysis` | [khazix-skills/hv-analysis](https://github.com/KKKKhazix/khazix-skills/tree/d7d6b2b20e6372e9be012d57897b7113d49b4f96/hv-analysis) | 横纵分析法深度研究：纵向追踪从诞生到当下的历程，横向在当前时点与竞品逐一对比，产出 PDF 报告与 Markdown 源。须联网取证。 | `install KKKKhazix/khazix-skills --path hv-analysis` | `d7d6b2b` · 2026-12-09 |
+| `khazix-writer` | [khazix-skills/khazix-writer](https://github.com/KKKKhazix/khazix-skills/tree/d7d6b2b20e6372e9be012d57897b7113d49b4f96/khazix-writer) | 按“数字生命卡兹克”公众号风格写长文、续写、按素材出稿。风格强，不适合通用写作。 | `install KKKKhazix/khazix-skills --path khazix-writer` | `d7d6b2b` · 2026-12-09 |
+| `aihot` | [khazix-skills/aihot](https://github.com/KKKKhazix/khazix-skills/tree/d7d6b2b20e6372e9be012d57897b7113d49b4f96/aihot) | 查询 AI HOT 中文 AI 资讯、日报、精选条目和关键词动态。依赖 `aihot.virxact.com` 公共 v1 API。 | `install KKKKhazix/khazix-skills --path aihot` | v2.0.0 · `d7d6b2b` |
+| `neat-freak` | [khazix-skills/neat-freak](https://github.com/KKKKhazix/khazix-skills/tree/d7d6b2b20e6372e9be012d57897b7113d49b4f96/neat-freak) | 会话收尾时对项目文档、规则文件（CLAUDE.md/AGENTS.md）与 agent 记忆做对齐清理，让下次会话从一个准确的现状出发。 | `install KKKKhazix/khazix-skills --path neat-freak` | v4.0.0 · `d7d6b2b` |
+| `kb-retriever` | [garden-skills/kb-retriever](https://github.com/ConardLi/garden-skills/tree/9830193567905aa7102716c6b38c0702949c974d/skills/kb-retriever) | 本地知识库渐进式检索与问答，支持 PDF/Excel 等文件处理规则。效果依赖手工维护的分层索引质量。 | `install ConardLi/garden-skills --path skills/kb-retriever` | v1.0.2 · `9830193` |
+
+图示与可视化
+
+| 名字 | 链接 | 功能 | 下载方式 | 已装 |
+|---|---|---|---|---|
+| `figure-studio` | [garden-skills/figure-studio](https://github.com/ConardLi/garden-skills/tree/9830193567905aa7102716c6b38c0702949c974d/skills/figure-studio) | 用代码画图：一份结构文件出三种交付物——可点击探索的单文件 HTML、按期刊栏宽/幻灯片/小红书排版的出版图（SVG/PDF/PNG）、连线可编辑的 PPTX/draw.io/Excalidraw。覆盖架构图、时序图、ER 图、状态机、论文方法图、多子图、技术路线图等，17 种画风。不用于统计图表和照片级插画。 | `install ConardLi/garden-skills --path skills/figure-studio` | v0.1.0 · `9830193` |
+| `anatomy` | [wheresryan22/anatomy](https://github.com/wheresryan22/anatomy/tree/1482e8469b0a9e0d8cc18ea2740a01423d29ae80) | 把技术概念做成“真实仪器”般的交互式等轴测 SVG 插图：几十个小实体零件、四色调明暗、正确遮挡顺序、带实时读数的卡片与缓动动效；可在同一相机内叠加 WebGL 着色器，支持导出 A4/Letter PDF。 | `install wheresryan22/anatomy` | 1.1.0 · `1482e84` |
+| `teardown` | [elvarofficial/teardown](https://github.com/elvarofficial/teardown/tree/a91262ac1109051e014662d42ecb0b7bc1f113b1) | 把真实机械（发动机、起落架、步行机构、齿轮泵等）做成可拆解的交互式 3D 模拟器，输出单文件离线 HTML；同一个模型可逐帧录成 60 fps 视频并配程序化谱曲。 | `install elvarofficial/teardown` | 1.0.0 · `a91262a` |
+| `web-design-engineer` | [garden-skills/web-design-engineer](https://github.com/ConardLi/garden-skills/tree/9830193567905aa7102716c6b38c0702949c974d/skills/web-design-engineer) | 生成高质量网页、仪表盘、原型、交互演示和数据可视化。 | `install ConardLi/garden-skills --path skills/web-design-engineer` | v1.3.1 · `9830193` |
+| `gpt-image-2` | [garden-skills/gpt-image-2](https://github.com/ConardLi/garden-skills/tree/9830193567905aa7102716c6b38c0702949c974d/skills/gpt-image-2) | 面向 GPT Image 2 的图像生成/编辑提示与本地调用工作流； Garden 本地模式、托管宿主原生生图、纯提示词三种运行环境。 | `install ConardLi/garden-skills --path skills/gpt-image-2` | v1.0.5 · `9830193` |
+| `beautiful-article` | [garden-skills/beautiful-article](https://github.com/ConardLi/garden-skills/tree/9830193567905aa7102716c6b38c0702949c974d/skills/beautiful-article) | 把 URL/PDF/DOCX/Markdown/纯文本素材编辑设计成可离线分享的单文件 HTML 网页文章。流程含多次确认，适合长文网页化。 | `install ConardLi/garden-skills --path skills/beautiful-article` | v0.1.1 · `9830193` |
+
+演示与视频
+
+| 名字 | 链接 | 功能 | 下载方式 | 已装 |
+|---|---|---|---|---|
+| `ppt-master` | [ppt-master/skills/ppt-master](https://github.com/hugohe3/ppt-master/tree/0bb7e2ca8849a483126c0900da855df4a62e9517/skills/ppt-master) | 多角色协作式 PPT 生成系统：把 PDF/DOCX/URL/Markdown 转为 SVG 页面并导出 PPTX，支持品牌/样式/版式工作区与原生 PPTX 模板填充。 | `install hugohe3/ppt-master --path skills/ppt-master` | v6.11.0 · `0bb7e2c` |
+| `web-video-presentation` | [garden-skills/web-video-presentation](https://github.com/ConardLi/garden-skills/tree/9830193567905aa7102716c6b38c0702949c974d/skills/web-video-presentation) | 把文章/口播稿做成点击驱动的 16:9 网页演示，可选合成口播音频，适合录屏视频。 | `install ConardLi/garden-skills --path skills/web-video-presentation` | v1.2.3 · `9830193` |
+| `motion-showreel` | [garden-skills/motion-showreel](https://github.com/ConardLi/garden-skills/tree/9830193567905aa7102716c6b38c0702949c974d/skills/motion-showreel) | 用代码制作图形、文字或界面动画视频，输出 MP4 和可编辑源码，最长 20 分钟；支持 TTS 口播（含 MiniMax）。适合动效作品集、片头、动态排版、讲解视频。 | `install ConardLi/garden-skills --path skills/motion-showreel` | v0.2.1 · `9830193` |
+| `video-shotcraft` | [Vincentwei1021/video-shotcraft](https://github.com/Vincentwei1021/video-shotcraft/tree/904cc60a5948149c203b9368ac9e162433e880f4) | 用镜头配方卡、Remotion、真实页面截图、2.5D 运镜和卡点音频制作电影感产品/宣传视频。 | `install Vincentwei1021/video-shotcraft` | `904cc60` · 2026-12-12 |
+
+工程流程 — pstack（Cursor 团队 Lauren Tan）
+
+| 名字 | 链接 | 功能 | 下载方式 | 已装 |
+|---|---|---|---|---|
+| `in-your-own-words` | [plugins/pstack/in-your-own-words](https://github.com/cursor/plugins/tree/67f6abcbeaa4b549c30f7fd7074424b3f747dcab/pstack/skills/in-your-own-words) | 让 agent 先用自己的话复述它理解的目标和问题，再开工。 | `install cursor/plugins --path pstack/skills/in-your-own-words` | `67f6abc` · 2026-12-13 |
+| `reframe` | [plugins/pstack/reframe](https://github.com/cursor/plugins/tree/67f6abcbeaa4b549c30f7fd7074424b3f747dcab/pstack/skills/reframe) | 教你所用领域的专业术语（8~12 个，各配一个真实项目链接），借鉴 2~3 个邻近领域的解法，再用新词重写你的描述。需联网核验链接。 | `install cursor/plugins --path pstack/skills/reframe` | 同上 |
+| `sharpen` | [plugins/pstack/sharpen](https://github.com/cursor/plugins/tree/67f6abcbeaa4b549c30f7fd7074424b3f747dcab/pstack/skills/sharpen) | 把任务改得更深而不是更大，然后重写提示词。 | `install cursor/plugins --path pstack/skills/sharpen` | 同上 |
+| `bro` | [plugins/pstack/bro](https://github.com/cursor/plugins/tree/67f6abcbeaa4b549c30f7fd7074424b3f747dcab/pstack/skills/bro) | 把上一条回复用人话重说一遍，去术语。 | `install cursor/plugins --path pstack/skills/bro` | 同上 |
+| `correct` | [plugins/pstack/correct](https://github.com/cursor/plugins/tree/67f6abcbeaa4b549c30f7fd7074424b3f747dcab/pstack/skills/correct) | 找出 agent 在本仓库反复犯的错，按架构 → 类型 → lint → 测试 → 文档的顺序让每一类不可能再犯，并证明每道检查确实能在过去的真实错误上失败。 | `install cursor/plugins --path pstack/skills/correct` | 同上 |
+| `tdd` | [plugins/pstack/tdd](https://github.com/cursor/plugins/tree/67f6abcbeaa4b549c30f7fd7074424b3f747dcab/pstack/skills/tdd) | 修 bug 时先写会失败的回归测试再改实现；测试路径不划算时不硬凑测试，改用最接近的可执行检查。 | `install cursor/plugins --path pstack/skills/tdd` | 同上 |
+
+工程流程 — mattpocock
+
+| 名字 | 链接 | 功能 | 下载方式 | 已装 |
+|---|---|---|---|---|
+| `grilling` | [skills/grilling](https://github.com/mattpocock/skills/tree/8497ce434abe59d36dc159ef47d46b4f89912c4f/skills/productivity/grilling) | 盘问一个计划或决策：按轮次问完当前所有能问的问题，每题附推荐答案；事实自己查，决策留给用户，问完再动手。 | `install mattpocock/skills --path skills/productivity/grilling` | `8497ce4` · 2026-12-12 |
+| `handoff` | [skills/handoff](https://github.com/mattpocock/skills/tree/8497ce434abe59d36dc159ef47d46b4f89912c4f/skills/productivity/handoff) | 把当前对话压缩成交接文档，写到系统临时目录（不进工作区），供下一个 agent 接手。 | `install mattpocock/skills --path skills/productivity/handoff` | 同上 |
+| `retro` | [skills/retro](https://github.com/mattpocock/skills/tree/8497ce434abe59d36dc159ef47d46b4f89912c4f/skills/engineering/retro) | 对一次编码会话做复盘，从导航、自动检查、编码规范、全局 AGENTS.md、工具成本、无效指令、信息获取七个维度提出环境改进。 | `install mattpocock/skills --path skills/engineering/retro` | 同上 |
+| `writing-for-agents` | [skills/writing-for-agents](https://github.com/mattpocock/skills/tree/8497ce434abe59d36dc159ef47d46b4f89912c4f/skills/productivity/writing-for-agents) | 面向 agent 的文档写法参考；`retro` 会调用它。 | `install mattpocock/skills --path skills/productivity/writing-for-agents` | 同上 |
+
+系统与平台
+
+| 名字 | 链接 | 功能 | 下载方式 | 已装 |
+|---|---|---|---|---|
+| `storage-analyzer` | [khazix-skills/storage-analyzer](https://github.com/KKKKhazix/khazix-skills/tree/d7d6b2b20e6372e9be012d57897b7113d49b4f96/storage-analyzer) | macOS / Windows / Linux 只读存储扫描，生成可操作的 HTML 清理报告。扫描全程只读；涉及删除时需人工确认。 | `install KKKKhazix/khazix-skills --path storage-analyzer` | `d7d6b2b` · 2026-12-09 |
+| `xiaohongshu-skills` | [XiaohongshuSkills](https://github.com/white0dew/XiaohongshuSkills/tree/b1878cd94b277686ea5fd19279491aff381e4a5a) | 小红书图文/视频自动发布 + 内容检索与互动（搜索、评论、点赞收藏、数据看板），基于 Chrome DevTools Protocol。frontmatter 里的 name 是 `RedBookSkills`，目录沿用 `xiaohongshu-skills`。 | `install white0dew/XiaohongshuSkills --name xiaohongshu-skills` | `b1878cd` · 2026-12-12 |
+
+使用注意：
+
+- **xiaohongshu-skills 平台风控风险高**：建议只用测试号、小流量、人工复核标题/正文/素材后再发布；上游仅在 Windows + Python 3.10+ + Chrome 上验证过。
+- **teardown** 首次使用需在条目里执行 `npm install && npx playwright install chromium`（Node ≥ 20）；录视频需 `ffmpeg`，配乐需 Python 3。更新条目后要重跑 `npm install`。
+- **anatomy** 零依赖，只用 Node 内置模块，要求 Node ≥ 20.10；自检与导 PDF 用到 Chrome/Chromium。完整副本含上游提交的示例页面与 PDF。
+- **video-shotcraft** 上游有一个符号链接 `workbench/demosrc`，Windows 上存成了含目标路径的普通文件（与 git 在未开启符号链接时的行为一致）。依赖 Node/Remotion/浏览器，音频授权见 `assets/audio/ATTRIBUTION.md`。
+- **ppt-master** 体量最大（13,103 个文件）。v5 起是路由式架构：`SKILL.md` 只做入口，主流程在 `workflows/routing.md`，`scripts/attribution_guard.py` 是硬门禁。
+- **pstack** 的 skill 都带 `disable-model-invocation: true`，只在显式调用时运行，并围绕 Cursor 的多模型工作流设计；在其他 harness 里用到多模型步骤时按可用的模型自行替代。
+
+### 来源说明
+
+stars 数为 2026-12-13 GitHub API 返回值。官方安装命令摘自各上游 README，本仓库没有逐一执行；本仓库实际使用并验证过的是上表的 `install` 命令。
+
+| 上游 | 许可 | 规模 | 官方安装命令 | 说明 |
+|---|---|---|---|---|
+| [mattpocock/skills](https://github.com/mattpocock/skills) | MIT | 345.8k stars，40 个 skill | `npx skills@latest add mattpocock/skills -a <agent>` | skill 之间交叉引用较多（`codebase-design`、`setup-matt-pocock-skills` 等）；本表只装了能独立使用的。 |
+| [cursor/plugins](https://github.com/cursor/plugins) 的 [pstack](https://github.com/cursor/plugins/tree/main/pstack) | MIT（Lauren Tan） | 整仓 23.7k stars；pstack 0.15.51，60 个 skill | Cursor：`/add-plugin pstack`；Claude Code：`/plugin marketplace add cursor/plugins` 后 `/plugin install pstack@cursor-plugins` | 以 `/poteto-mode` 为入口的整套工程流程，偏 Cursor 与多模型评审。 |
+| [ConardLi/garden-skills](https://github.com/ConardLi/garden-skills) | MIT | 16.6k stars，7 个 skill | `npx skills add ConardLi/garden-skills [-s <skill>] [-a <agent>]` | 全部 7 个都已安装。 |
+| [KKKKhazix/khazix-skills](https://github.com/KKKKhazix/khazix-skills) | MIT | 23.7k stars，7 个 skill | Claude Code：`/plugin marketplace add KKKKhazix/khazix-skills` 后 `/plugin install khazix-skills@khazix-skills` | 装了 5 个，另 2 个见「评估后未安装」。 |
+| [hugohe3/ppt-master](https://github.com/hugohe3/ppt-master) | MIT | 84.2k stars | — | 真实 Skill 在 `skills/ppt-master/` 子目录。 |
+| [Vincentwei1021/video-shotcraft](https://github.com/Vincentwei1021/video-shotcraft) | Apache-2.0 | 26.7k stars | `npx skills add Vincentwei1021/video-shotcraft` | 仓库根即 Skill。 |
+| [wheresryan22/anatomy](https://github.com/wheresryan22/anatomy) | MIT | 31.3k stars | — | 仓库根即 Skill。 |
+| [elvarofficial/teardown](https://github.com/elvarofficial/teardown) | MIT | 5.1k stars | `npx skills add elvarofficial/teardown -g -a claude-code` | 仓库根即 Skill；运行时、逐帧捕获、音效引擎与评审规则来自 [whaleyxbt/claude-motion](https://github.com/whaleyxbt/claude-motion)（MIT）。 |
+| [white0dew/XiaohongshuSkills](https://github.com/white0dew/XiaohongshuSkills) | MIT | 3.7k stars | — | 仓库根即 Skill；`SKILL.md` 里 `metadata.source=Angiin/Post-to-xhs`，与仓库名不一致，以 GitHub 仓库为准。 |
+
+### 评估后未安装
+
+这些 skill 读过正文、做过去重后决定不装。登记在此避免重复评估；要装的话用给出的命令，并在上方「已安装」表补一行。
+
+| 名字 | 链接 | 功能 | 未安装原因 | 下载方式 |
+|---|---|---|---|---|
+| `no-prose` | [pstack](https://github.com/cursor/plugins/tree/67f6abcbeaa4b549c30f7fd7074424b3f747dcab/pstack/skills/no-prose) | 审计面向 agent 的文字：能用代码/类型/lint/测试替换的规则就替换，剩余文字用盲测消融裁剪。 | **约束过重**。第 3 步盲测消融要求 3 种条件 × 3 次隔离重复、审计原始 transcript、再用另一家厂商的模型盲评，个人使用成本过高；还依赖 `poteto-mode` 的 eval playbook。前两步的实用部分已由 `correct` 覆盖。 | `install cursor/plugins --path pstack/skills/no-prose` |
+| `create-verification-skill` | [pstack](https://github.com/cursor/plugins/tree/67f6abcbeaa4b549c30f7fd7074424b3f747dcab/pstack/skills/create-verification-skill) | 为项目生成一个“像用户一样驱动真实应用并取证”的本地验证 skill。 | 写死 `.cursor/skills/verify-<app>/` 路径，并依赖同系列的 `/maintain-verification-skill`；本机已有官方 browser-use 插件的 `web-gui-tester` 覆盖同类需求。 | `install cursor/plugins --path pstack/skills/create-verification-skill` |
+| `to-spec` | [mattpocock](https://github.com/mattpocock/skills/tree/8497ce434abe59d36dc159ef47d46b4f89912c4f/skills/engineering/to-spec) | 把当前对话整理成规格并发布到项目的 issue tracker。 | 依赖 `/setup-matt-pocock-skills` 配置的 tracker 与标签；要求“极其详尽”的用户故事；与已装的 `openspec-propose` 功能重复。 | `install mattpocock/skills --path skills/engineering/to-spec` |
+| `to-tickets` | [mattpocock](https://github.com/mattpocock/skills/tree/8497ce434abe59d36dc159ef47d46b4f89912c4f/skills/engineering/to-tickets) | 把规格拆成带阻塞关系的 tracer-bullet 工单并发布。 | 同样依赖 tracker 配置，带强制的逐条审批循环；与 openspec 的任务拆分重复。拆分原则本身（垂直切片、阻塞边、宽重构走 expand–contract）写得很好，可直接借鉴。 | `install mattpocock/skills --path skills/engineering/to-tickets` |
+| `improve-codebase-architecture` | [mattpocock](https://github.com/mattpocock/skills/tree/8497ce434abe59d36dc159ef47d46b4f89912c4f/skills/engineering/improve-codebase-architecture) | 扫描代码库的“深化”重构机会，出 HTML 报告，再逐个盘问。 | **耦合过重**。依赖 `codebase-design`、`grilling`、`domain-modeling` 三个同系列 skill，以及 `GLOSSARY.md` 和 ADR 目录；强制生成 Tailwind + Mermaid 的 HTML 报告。 | `install mattpocock/skills --path skills/engineering/improve-codebase-architecture` |
+| `tdd`（mattpocock 版） | [mattpocock](https://github.com/mattpocock/skills/tree/8497ce434abe59d36dc159ef47d46b4f89912c4f/skills/engineering/tdd) | TDD 参考：好测试的标准、测试 seam、四类反模式（实现耦合、同义反复、mock 漂移、水平切片）。 | 与 pstack 的 `tdd` 同名同功能。这一版带“未确认 seam 不得写测试”的硬门并依赖 `codebase-design`，按约束更少的原则选了 pstack 版。反模式清单值得作为参考阅读。 | `install mattpocock/skills --path skills/engineering/tdd --name tdd-mattpocock` |
+| `agent-cast` | [khazix-skills](https://github.com/KKKKhazix/khazix-skills/tree/d7d6b2b20e6372e9be012d57897b7113d49b4f96/agent-cast) | 让当前 AI 助手按需调用本机已安装的其他 AI 助手（Claude、GPT/Codex、Gemini 等），出独立方案、审方案或陪同问。 | 同源新增，本次未评估需求。需要本机装有其他 AI 助手的 CLI。 | `install KKKKhazix/khazix-skills --path agent-cast` |
+| `leader` | [khazix-skills](https://github.com/KKKKhazix/khazix-skills/tree/d7d6b2b20e6372e9be012d57897b7113d49b4f96/leader) | 把一句话的目标写成 agent 能独立跑完的任务书。 | 同源新增，本次未评估需求。 | `install KKKKhazix/khazix-skills --path leader` |
+
+去重时发现的几处功能重叠（都保留了，按场景选用）：
+
+- `grilling`（mattpocock，已装）与本机的 `grill-me`（见下「仅登记」）功能相同；mattpocock 版是新版，按轮次批量提问而不是一次一问，更省回合。
+- `retro`、`neat-freak`、`correct` 都在“改进 agent 的工作环境”这个方向上：`neat-freak` 管文档与记忆对齐，`retro` 从一次会话里找环境改进点，`correct` 针对反复出现的错误做结构性修复。
+- `motion-showreel` 与 `video-shotcraft` 都能用代码做动效视频：前者偏图形/文字动效、口播讲解和长视频，后者偏真实页面素材加运镜的产品宣传片。
+- `figure-studio`、`anatomy`、`teardown` 是三种不同的图：结构性的图用 `figure-studio`，等轴测示意图用 `anatomy`，真 3D 机械解构用 `teardown`。
+- `to-spec` / `to-tickets` 与已装的 `openspec-*` 系列重叠，保留了后者。
+
+### 仅登记，不进安装目录
+
+| Skill | 作用 | 来源 | 获取方式 |
 |---|---|---|---|
-| `archify` | 把代码库或系统描述编译成可交互系统图（architecture / workflow / sequence / dataflow / lifecycle 五类），输出自包含 HTML（内联 SVG），支持深浅主题、有限动效、Before/Delta/After 快照对比，可导出 PNG/SVG/WebM 与 1200×630 分享卡。 | [tt-a1i/archify](https://github.com/tt-a1i/archify)；MIT；作者 `tt-a1i`；项目页 <https://tt-a1i.github.io/archify/>；**真实本体在上游 `archify/` 子目录**（`SKILL.md` + `package.json` + `bin/` + `schemas/` + `renderers/` + `delta/` + `references/` + `recipes/` + `brand-marks/` + `migrations/` + `test/`），仓库根另有 `docs/`、`viewer/`、`benchmarks/`、`experiments/`、`integrations/`、`scripts/` 等非 Skill 内容，整仓 ≈224 MB。 | 全局安装：`npx skills add tt-a1i/archify -g`；非交互指定 agent：`npx -y skills add tt-a1i/archify --skill archify --agent cursor --global --copy --yes`；免安装试用：`npx skills use tt-a1i/archify@archify --agent codex`；离线 ZIP：取仓库根 `archify.zip` 解压到目标 skills 目录，得到 `archify/`。要求 Node.js >= 18。 |
+| `archify` | 把代码库或系统描述编译成可交互系统图（architecture / workflow / sequence / dataflow / lifecycle 五类），输出自包含 HTML（内联 SVG），支持深浅主题、Before/Delta/After 快照对比，可导出 PNG/SVG/WebM 与分享卡。 | [tt-a1i/archify](https://github.com/tt-a1i/archify)；Apache-2.0；109.1k stars；上游 HEAD `e49d268`（2026-12-12）。真实本体在上游 `archify/` 子目录，整仓约 224 MB。 | `npx skills add tt-a1i/archify -g`；非交互：`npx -y skills add tt-a1i/archify --skill archify --agent cursor --global --copy --yes`。要求 Node.js ≥ 18。 |
 
-登记详情（2026-09-19 核验）：
-
-- **上游定位**：`main` HEAD `72c750bb`（2026-09-16），当前开发版 `v2.17.0-dev.1`；仓库创建 2026-04-15，MIT，66,939 stars / 4,464 forks。
-- **不入库本体的理由**：上游走 development 通道并自带更新清单（`archify/skill-release.json` 的 `updateManifestUrl` → `https://tt-a1i.github.io/archify/skill-updates/archify/stable.json`），入库快照会被上游更新覆盖并持续漂移；本体分散在子目录、整仓体积远超本体，整仓入库会污染本仓库。
-- **本机已装副本**：`C:\Users\c\.zcode\skills\archify`（79 文件 / 6.4M）。按 git blob 哈希与上游 HEAD 比对：63 个文件字节一致、**16 个共有文件内容落后于 HEAD**（含 `bin/archify.mjs`、`delta/architecture-delta.mjs`、`renderers/shared/*`、`renderers/workflow/workflow-compiler.mjs`、`references/{authoring,delivery}-contract.md`、`assets/template.html`、5 个 rendered example、`package.json`），`test/`（136 文件）与 `package-lock.json` 属发行裁剪；`SKILL.md`、`skill-release.json` 与 HEAD 字节一致。`package.json` 的 `overrides.fast-uri` 本机仍为 `3.1.5`，上游 HEAD 已改为 `^3.1.7`（上游记录 3.1.5 被 4 条 advisory 覆盖）。
-- **使用注意**：本机副本不是上游最新版，需要当前实现时重跑上面的安装命令，不要以本机副本当基准；上游版本号在 development 通道下不保证随内容更新而变化，判断是否最新以 `main` HEAD 为准。
-
-### 来源待确认（本机有副本、无公开来源）
-
-这两个 Skill 是本机唯一存在、又没有可核验上游的一类，因此只登记位置与状态。核验过程见 [docs/source-verify-grill-me-2026-09-19.md](docs/source-verify-grill-me-2026-09-19.md)。
+`archify` 不进安装目录的理由：上游走 development 通道并自带更新清单（`skill-release.json` 的 `updateManifestUrl`），且本体与大量非 Skill 内容混在同一仓库、体积远超本体。核验证据见 [docs/source-verify-archify-2026-09-19.md](docs/source-verify-archify-2026-09-19.md)。
 
 | Skill | 作用 | 来源 | 本机位置与状态 |
 |---|---|---|---|
-| `grill-me` + `grilling` | 一次只问一个问题地把计划、决策或想法盘问到底，逐条解开决策树上的依赖，直到双方达成一致理解；每个问题都附带推荐答案，能用环境查证的事实自己查、只把决策留给用户。`grill-me` 是入口（正文只有一句「Run a `/grilling` session」），`grilling` 是实际逻辑。 | **来源待确认**：两个 `SKILL.md` 的 frontmatter 都没有作者、来源或 License 字段；仅凭本机文件无法判定是自用还是外部下载。 | 本机位置 `C:\Users\c\.codex\skills\grill-me` 与 `C:\Users\c\.codex\skills\grilling`（实体目录，各含 `SKILL.md` + `agents/openai.yaml`，合计 <1.5 KB）；`C:\Users\c\.zcode\skills\grill-me` 是指向 Codex 目录的**符号链接**，ZCode 侧没有链接 `grilling`，因此在 ZCode 中 `grill-me` 指向的 `/grilling` 是悬空引用，Codex 侧两个都在。**未入库、也没有拉取命令**——本机这两份副本是当前唯一副本。 |
+| `grill-me`（自包含版） | 一次问一个问题地把计划、决策盘问到底，每题附推荐答案，能从代码查到的事实自己查。 | **来源待确认**：49 行自包含版本，frontmatter 没有作者、来源或 License 字段。 | `~/.codex/skills/grill-me`（`~/.zcode/skills/grill-me` 是指向它的 junction）。不在本仓库，也没有拉取命令。 |
 
-- **后续处置选项**：定位到公开上游后转为「按需拉取」；或确认属自用后移入 `my-Skills/`，由本仓库托管并去掉对 `~/.codex/skills/` 的依赖。
+关于 2026-09-19 记录的那对“来源待确认”的 `grill-me` + `grilling`（见 [docs/source-verify-grill-me-2026-09-19.md](docs/source-verify-grill-me-2026-09-19.md)），2026-12-13 重新核对后来源已基本确认是 [mattpocock/skills](https://github.com/mattpocock/skills/tree/8497ce434abe59d36dc159ef47d46b4f89912c4f/skills/productivity)（MIT）：
+
+- 记录里那份 843 B 的 `grilling` 正文，与上游 2026-05-31 至 2026-07-13 之间的版本字节数相同，记录中引用的句子也逐句一致。
+- 上游在 2026-07-16 把 `grilling` 改成按轮次提问，`grill-me` 自 2026-05-31 起变成只有一句、调用 `grilling` 的桩。记录里 159 B 的桩在措辞上与上游各版本略有出入，但结构相同。
+- 那对副本在另一台机器（`C:\Users\c\.codex\skills\`）上，本机不可见。要修好那台机器上 `/grilling` 的悬空引用，把安装目录里的 `grilling` 链接过去即可。
+- 本机这份 49 行的 `grill-me` 是另一个自包含版本，和 mattpocock 的同名 skill 不是同一份，不受此影响。
 
 ## 他人 / 外部 MCPs
 
 | MCP | 作用 | 来源 | 可用程度 |
 |---|---|---|---|
-| `slepp-ssh-mcp` | stdio MCP server，包装本机 OpenSSH（ssh/scp/rsync），给 Agent 17 个工具：一次性远程执行（`ssh_exec`）、持久交互会话（PTY + transcript + 可选 tmux 实时旁观，支持 `session_name` 跨调用/跨会话复用）、端口转发（独立工具便于权限门控）、远程文件读/建/改/搜（`ssh_view`/`ssh_create`/`ssh_edit`/`ssh_grep`/`ssh_glob`，对齐本地文件工具语义）。零第三方运行时依赖（纯 Python 标准库实现 JSON-RPC/MCP），直接复用本机 `~/.ssh/config`、密钥、ProxyJump。 | [slepp/ssh-mcp](https://github.com/slepp/ssh-mcp)（作者 Stephen Olesen，加拿大，GitHub 2008 年注册）；MIT；PyPI 包名 `slepp-ssh-mcp`，v0.2.0，拉取 commit `28834a8`。 | 外部可用（已实测）：**仅 POSIX**——在 WSL Ubuntu（Python 3.14）114/114 测试全过 + stdio 握手/`tools/list` 冒烟通过；Windows 原生不可用（会话依赖 `os.openpty`/进程组信号，本机直跑 83 errors + 5 failures），Windows 上须经 WSL 运行。要求 Python 3.10+、本机 `ssh`/`scp`，`rsync` 仅 `ssh_sync` 需要，`tmux` 可选。**已确认安全缺陷**：`extra_ssh_args` 黑名单与 README 声明不符——`ssh -F <恶意config>`（config 内 `ProxyCommand` 可致本机命令执行）与 `scp -S <恶意程序>` 均未被拦截，已在本地复现；利用前提是 Agent 已能控制本机文件/二进制，若 MCP client 只暴露 SSH 工具做权限隔离则该缺口有意义，拟向上游提 issue。其他注意：serve 循环单线程串行（无 timeout 的长 `ssh_exec` 会阻塞其他工具调用，会话本体在后台线程不受影响）；transcript 可能含密码/密钥（0600 权限但不自动清理）；`ssh_edit` 为非原子两次往返读写。完整审查记录（来源核验、实测数据、绕过复现）见 `other-MCPs/slepp-ssh-mcp/LOCAL-REVIEW.md`。入库保留 `README.md`/`LICENSE`/`pyproject.toml`/`src/`/`tests/`，剥离 `.github/` CI 与发布脚本。 |
+| `slepp-ssh-mcp` | stdio MCP server，包装本机 OpenSSH（ssh/scp/rsync），给 Agent 17 个工具：一次性远程执行（`ssh_exec`）、持久交互会话（PTY + transcript + 可选 tmux 实时旁观，支持 `session_name` 跨调用/跨会话复用）、端口转发（独立工具便于权限门控）、远程文件读/建/改/搜（`ssh_view`/`ssh_create`/`ssh_edit`/`ssh_grep`/`ssh_glob`，对齐本地文件工具语义）。零第三方运行时依赖（纯 Python 标准库实现 JSON-RPC/MCP），直接复用本机 `~/.ssh/config`、密钥、ProxyJump。 | [slepp/ssh-mcp](https://github.com/slepp/ssh-mcp)（作者 Stephen Olesen）；MIT；PyPI 包名 `slepp-ssh-mcp`，v0.2.0，拉取 commit `28834a8`。 | 外部可用（已实测）：**仅 POSIX**——在 WSL Ubuntu（Python 3.14）114/114 测试全过 + stdio 握手/`tools/list` 冒烟通过；Windows 原生不可用（会话依赖 `os.openpty`/进程组信号，本机直跑 83 errors + 5 failures），Windows 上须经 WSL 运行。要求 Python 3.10+、本机 `ssh`/`scp`，`rsync` 仅 `ssh_sync` 需要，`tmux` 可选。**已确认安全缺陷**：`extra_ssh_args` 黑名单与 README 声明不符——`ssh -F <恶意config>`（config 内 `ProxyCommand` 可致本机命令执行）与 `scp -S <恶意程序>` 均未被拦截，已在本地复现；利用前提是 Agent 已能控制本机文件/二进制，若 MCP client 只暴露 SSH 工具做权限隔离则该缺口有意义，拟向上游提 issue。其他注意：serve 循环单线程串行（无 timeout 的长 `ssh_exec` 会阻塞其他工具调用，会话本体在后台线程不受影响）；transcript 可能含密码/密钥（0600 权限但不自动清理）；`ssh_edit` 为非原子两次往返读写。完整审查记录（来源核验、实测数据、绕过复现）见 `other-MCPs/slepp-ssh-mcp/LOCAL-REVIEW.md`。入库保留 `README.md`/`LICENSE`/`pyproject.toml`/`src/`/`tests/`，剥离 `.github/` CI 与发布脚本。 |
 
-## 已剥离的外层来源
-
-- `slepp/ssh-mcp`：来源为 [slepp/ssh-mcp](https://github.com/slepp/ssh-mcp)，仓库根即 MCP 本体，只保留 `README.md`/`LICENSE`/`pyproject.toml`/`src/ssh_mcp/`/`tests/` 到 `other-MCPs/slepp-ssh-mcp/`；外层 `.github/`（CI/发布 workflow）与 `.gitignore` 已剥离。
-
-- `hugohe3/ppt-master`：来源为 [hugohe3/ppt-master](https://github.com/hugohe3/ppt-master)，只保留 `skills/ppt-master/` 到 `other-Skills/ppt-master/`。
-- `white0dew/XiaohongshuSkills`：来源为 [white0dew/XiaohongshuSkills](https://github.com/white0dew/XiaohongshuSkills)，仓库根即真实 Skill，只保留 `SKILL.md`/`requirements.txt`/`config/accounts.json.example`/`scripts/` 到 `other-Skills/xiaohongshu-skills/`；外层 `README.md`/`LICENSE`/`AGENTS.md`/`.github`/`docs`/`images`/`public`/`assets`/`todo.md` 已剥离。
-- `khazix-skills/`：来源为 [KKKKhazix/khazix-skills](https://github.com/KKKKhazix/khazix-skills)，只保留其中 `aihot`、`hv-analysis`、`khazix-writer`、`neat-freak`、`storage-analyzer` 到 `other-Skills/`。
-- `garden-skills/`：来源为 [ConardLi/garden-skills](https://github.com/ConardLi/garden-skills)，只保留其中 `beautiful-article`、`gpt-image-2`、`kb-retriever`、`web-design-engineer`、`web-video-presentation` 到 `other-Skills/`。
-
-- `cheneternity/Zotero-Analytical-Workflow-Skills`：来源为 [cheneternity/Zotero-Analytical-Workflow-Skills](https://github.com/cheneternity/Zotero-Analytical-Workflow-Skills)；**上游无 LICENSE 文件**。真实 Skill 位于 `skills/<name>/`（共 7 个），只保留这 7 个子目录到 `other-Skills/<name>/`；`templates/`、`tools/` 是这 7 个 Skill 的共享运行时依赖（正文用 `../../templates/`、`tools/` 相对路径引用），因此保留到**仓库根**而非任一 Skill 目录内。已剥离：`.github/`（CI）、`INSTALL.md`、`README.md`（上游安装与宣传说明）、上游 `.gitignore`、`tests/test_portability.py`（274 行，断言上游 `skills/` 布局，扁平入库后必失败）、`tools/check_retrieval_sync.py`（同样是上游 release 同步资产）。`config.example.toml` 保留在根，作为 `tools/init_vault.py` 生成 `config.toml` 的模板。
-
-- `wheresryan22/anatomy`：来源为 [wheresryan22/anatomy](https://github.com/wheresryan22/anatomy)，仓库根即真实 Skill，保留 `SKILL.md`、`LICENSE`、`CHANGELOG.md`、`kit/`、`references/`、`scripts/`、`agents/`、`evals/`、`tests/` 与 `examples/` 下全部源码到 `other-Skills/anatomy/`（132 文件 / 1.9 MB）；剥离 `.github/`（CI + 宣传截图）、`README.md`、`CONTRIBUTING.md`、`CODE_OF_CONDUCT.md`、`SECURITY.md`、`.gitignore`、`.gitattributes`，以及 `examples/` 下上游已提交的 16 个构建产物 `.html` 与 9 个 `.pdf`（约 25.7 MB）——两者分别由 `build.mjs` 与 `scripts/print.mjs` 重新生成，保留源码即可完整复现。
+MCP 本体继续按 [AGENTS.md](AGENTS.md) 的「他人 MCP 下载规则」追踪入库，不适用安装目录模式。
 
 ## 外部来源刷新记录
 
-| 日期 | 来源 | 拉取 commit | 入库内容 |
+| 日期 | 来源 | 拉取 commit | 内容 |
 |---|---|---|---|
-| 2026-06-14 | [hugohe3/ppt-master](https://github.com/hugohe3/ppt-master) | `4e57f2f7`（2026-03-20，`refactor: migrate to skill-based architecture` — **首次入库 commit，已修正历史错误 `a0d6243`**） | `ppt-master`（v2 时代串行 pipeline；542 行 SKILL.md） |
+| 2026-06-14 | [hugohe3/ppt-master](https://github.com/hugohe3/ppt-master) | `4e57f2f7`（2026-03-20） | `ppt-master` 首次入库（v2 时代串行 pipeline；542 行 SKILL.md） |
 | 2026-06-14 | [KKKKhazix/khazix-skills](https://github.com/KKKKhazix/khazix-skills) | `9c315d7` | `aihot`、`hv-analysis`、`khazix-writer`、`neat-freak`、`storage-analyzer` |
 | 2026-06-14 | [ConardLi/garden-skills](https://github.com/ConardLi/garden-skills) | `fbd6453` | `beautiful-article`、`gpt-image-2`、`kb-retriever`、`web-design-engineer`、`web-video-presentation` |
-| 2026-07-24 | 来源待确认（[letsgetai/agent-skills](https://github.com/letsgetai/agent-skills)，入库时 GitHub 返回 404） | 无法核验 | `autoresearch` |
-| 2026-08-02 | 作者 Yihao；[Vincentwei1021/video-shotcraft](https://github.com/Vincentwei1021/video-shotcraft)；Apache-2.0 | `d491544`（2026-07-28） | `video-shotcraft`；仓库根目录即真实 Skill，未保留外层仓库壳 |
-| 2026-08-08 | [white0dew/XiaohongshuSkills](https://github.com/white0dew/XiaohongshuSkills)；MIT（Copyright 2026 angiin） | `8536136`（2026-08-08） | `xiaohongshu-skills`；仓库根即真实 Skill，仅保留 `SKILL.md`/`requirements.txt`/`config/accounts.json.example`/`scripts/` |
-| 2026-08-24 | [slepp/ssh-mcp](https://github.com/slepp/ssh-mcp)；MIT；PyPI 名 `slepp-ssh-mcp`（本仓库首个 MCP 入库） | `28834a8`（v0.2.0，2026-07-09） | `slepp-ssh-mcp` 入 `other-MCPs/`；保留 `README.md`/`LICENSE`/`pyproject.toml`/`src/`/`tests/`，剥离 `.github/` |
-| 2026-08-26 | [KKKKhazix/khazix-skills](https://github.com/KKKKhazix/khazix-skills) | `7a5c493`（HEAD） | `neat-freak` 升至 v3.0（+evals/ 11 fixture、`references/{governance,verification}.md`、`scripts/audit-inventory.sh`）、`aihot` 升至 v1.5.4（+`README.md`/`LICENSE`/`install.sh`/`manifest.sha256`/`references/{api,errors,sync}.md`、`agents/openai.yaml`，frontmatter 加 `metadata.version`） |
-| 2026-08-26 | [ConardLi/garden-skills](https://github.com/ConardLi/garden-skills) | `aaf9a82`（HEAD） | `web-design-engineer` 升至 v1.3.0（manifest 1.2.2 → 1.3.0；+`agents/openai.yaml`；`references/` 增 5 个文档：block-library / browser-acceptance / design-calibration / failure-patterns / redesign-protocol） |
-| 2026-08-26 | [Vincentwei1021/video-shotcraft](https://github.com/Vincentwei1021/video-shotcraft)；Apache-2.0 | `d9ffa6d3`（HEAD） | `video-shotcraft` 同步到上游 HEAD；新增 `demos/` 镜头参考实现、`gallery/` 海报与源、`jianying-export/` 剪映工程导出（5 文件）、`assets/lib/ClipCard.tsx`、`assets/scripts/smoke-render-demos.py`、`package.json`/`package-lock.json`；副本 ~53M / 889 文件（已排除上游 `.git/` 184M） |
-| 2026-10-02 | [cheneternity/Zotero-Analytical-Workflow-Skills](https://github.com/cheneternity/Zotero-Analytical-Workflow-Skills)；**无 LICENSE 文件**（README 未声明许可） | `6b3202cfb74b9221c3b8048b1dab99e0a294a496`（2026-09-30，`Merge pull request #4 from cheneternity/fix/portable-public-release`） | 7 个 Skill 入 `other-Skills/`（`research-vault-{ingest-orchestrator,knowledge-maintainer,literature-retrieval}`、`zotero-{analytical-writer,collection-manager,data-fetcher,fulltext-archiver}`）+ 共享 `templates/`、`tools/`、`config.example.toml` 入仓库根；剥离 `.github/`、`INSTALL.md`、`README.md`、上游 `.gitignore`、`tests/`、`tools/check_retrieval_sync.py` |
-| 2026-08-26 | [hugohe3/ppt-master](https://github.com/hugohe3/ppt-master)；MIT；作者 `hugohe3` | `ebd74d1f`（HEAD，v5.0.0） | `ppt-master` 全目录同步到上游 `skills/ppt-master/` 子目录；**架构级重写**：v2 串行 pipeline（542 行 SKILL.md）→ v5 路由式（79 行 + `workflows/routing.md` + `profiles/` + `stages/` + `governance/`）；新增 `scripts/attribution_guard.py`（SKILL.md 第 2 步硬性 gate）、15 个 references、5 类新模板（styles/decks/scaffolds/schemas/sounds）、6 个 brand；副本 ~95M / 12,925 文件（仅拷贝 Skill 子目录，未拷上游仓库根） |
-| 2026-11-14 | [wheresryan22/anatomy](https://github.com/wheresryan22/anatomy)；MIT；作者 `wheresryan22` | `1482e84`（HEAD，2026-10-18） | `anatomy` 入 `other-Skills/`；仓库根即真实 Skill；剥离外层壳与 25.7 MB 可再生构建产物，入库 132 文件 / 1.9 MB；zcode / codex(ChatGPT) / minimax code 三处 junction 挂载 |
+| 2026-07-24 | 来源待确认（[letsgetai/agent-skills](https://github.com/letsgetai/agent-skills)，入库时 GitHub 返回 404） | 无法核验 | `autoresearch`（后本地化为 local-0.2.0） |
+| 2026-08-02 | [Vincentwei1021/video-shotcraft](https://github.com/Vincentwei1021/video-shotcraft)；Apache-2.0 | `d491544`（2026-07-28） | `video-shotcraft` 首次入库 |
+| 2026-08-08 | [white0dew/XiaohongshuSkills](https://github.com/white0dew/XiaohongshuSkills)；MIT | `8536136` | `xiaohongshu-skills` 首次入库 |
+| 2026-08-24 | [slepp/ssh-mcp](https://github.com/slepp/ssh-mcp)；MIT | `28834a8`（v0.2.0，2026-07-09） | `slepp-ssh-mcp` 入 `other-MCPs/` |
+| 2026-08-26 | [KKKKhazix/khazix-skills](https://github.com/KKKKhazix/khazix-skills) | `7a5c493` | `neat-freak` 升至 v3.0、`aihot` 升至 v1.5.4 |
+| 2026-08-26 | [ConardLi/garden-skills](https://github.com/ConardLi/garden-skills) | `aaf9a82` | `web-design-engineer` 升至 v1.3.0 |
+| 2026-08-26 | [Vincentwei1021/video-shotcraft](https://github.com/Vincentwei1021/video-shotcraft) | `d9ffa6d3` | `video-shotcraft` 同步 |
+| 2026-08-26 | [hugohe3/ppt-master](https://github.com/hugohe3/ppt-master) | `ebd74d1f` | `ppt-master` 同步到 v5.0.0（路由式架构重写） |
+| 2026-10-02 | [cheneternity/Zotero-Analytical-Workflow-Skills](https://github.com/cheneternity/Zotero-Analytical-Workflow-Skills) | `6b3202c` | ResearchVault 系列 7 个 Skill + 共享 `templates/`、`tools/`、`config.example.toml` |
+| 2026-11-14 | [wheresryan22/anatomy](https://github.com/wheresryan22/anatomy) | `1482e84` | `anatomy` 首次入库（当时剥离了示例构建产物） |
+| 2026-12-13 | 见下方各来源 | 见「已安装」表 | **改用安装目录模式**：`other-Skills/` 取消追踪；14 个现有条目更新为上游完整版并补全此前剥离的文件；新增 13 个。明细见 [docs/sync-install-dir-2026-12-13.md](docs/sync-install-dir-2026-12-13.md)。 |
+
+2026-12-13 的逐项变化：
+
+- `ppt-master` 5.0.0 → **6.11.0**（`0bb7e2c`）。
+- `neat-freak` v3.0 → **v4.0.0**，上游已移除 `evals/`；`aihot` v1.5.4 → **v2.0.0**，`SKILL.md` 从 11.3 KB 精简到 3.5 KB。
+- `storage-analyzer` 新增 Linux 支持（`references/linux.md`）；`khazix-writer` 新增 `references/quality-check.md`；`hv-analysis` 有更新。
+- `video-shotcraft` 889 → 1229 个文件，新增 `workbench/`、`videos/`、`shot-polish/`、`publish/`。
+- garden-skills 5 个都是小版本更新：`web-video-presentation` 1.2.3 修了一个空格键同时触发自动播放和跳步的 bug，其余 4 个只变了 README 与 manifest。
+- `anatomy`（`1482e84`）与 `xiaohongshu-skills`（`b1878cd`）内容未变，只补全了此前剥离的文件。
+- 新增：`figure-studio`、`motion-showreel`、`teardown`，以及 pstack 的 6 个和 mattpocock 的 4 个。
 
 ## 后续待办
 
-- 后续每新增一个外部 Skill/MCP，都先记录来源再删除外层仓库壳。
-- `anatomy` 的示例页面（`.html`）与 PDF 未入库（上游已提交且可由 `build.mjs` / `scripts/print.mjs` 重新生成，入库时按仓库规则剥离以避免 25.7 MB 生成物入 git）；使用示例前先跑 `node examples/<name>/build.mjs`（加 `--light` 出浅色版）重建页面。证据与复现命令见 [docs/source-verify-anatomy-2026-11-14.md](docs/source-verify-anatomy-2026-11-14.md)。
-- `archify` 按「按需拉取」管理：本体不入库，需要时重跑登记里的 `npx skills add tt-a1i/archify -g`；本机副本当前落后上游 `main` HEAD（16 个文件），以 HEAD 为最新判据。若后续改主意要入库本体，先在 `doing/` 建工作副本并按发行裁剪规则定保留范围。
-- `grill-me` / `grilling` 未入库且上游未定位：本机唯一副本在 `C:\Users\c\.codex\skills\`。要长期使用就先定位公开上游转为「按需拉取」，或确认属自用后移入 `my-Skills/`；同时解决 ZCode 侧只链接了 `grill-me`、导致 `/grilling` 悬空的问题。
-- 仓库每次更新 `other-Skills/` 后，手动同步刷新 `C:\Users\c\.codex\skills\` 的对应实体副本（Codex 侧不随仓库自动更新）；2026-09-19 已同步 `aihot`、`neat-freak`、`web-design-engineer`、`ppt-master`。备份 `C:\Users\c\.codex\skills-backup-2026-09-19\`（65M）确认无误后可删除，删前若需要 v2 时代的 `招商银行` / `重庆大学` 等品牌模板需先取出。
+- 本机 `~/.codex/skills/` 与 `~/.cc-switch/skills/` 下的 10 个实体副本落后于安装目录。要统一版本，可把它们改成指向 `other-Skills/<name>` 的 junction，或按登记表重装。
+- `slepp-ssh-mcp` 上游已到 `37381dd`（2026-10-15），本地仍是 `28834a8`（v0.2.0）；更新前需按 `LOCAL-REVIEW.md` 重做安全审查，并确认 `extra_ssh_args` 绕过是否已修。
 - `slepp-ssh-mcp` 的 `extra_ssh_args` 黑名单绕过（`ssh -F` / `scp -S`）拟向上游提 issue，提交后在此登记链接。
 - 在 `doing/paper-deep-analyse/` 中继续优化 `paper-deep-analyse`，满意后再替换正式目录。
-- 持续评估 `paper-deep-analyse` 的满意度，尤其是报告质量、执行成本和自检流程。
-- 2026-08-26 已完成 `docs/others-skills-version-check-2026-08-26.md` 中建议的优先级刷新（`neat-freak` v3.0、`web-design-engineer` v1.3.0、`aihot` v1.5.4、`video-shotcraft` HEAD）；同步证据与残留风险见 `docs/sync-others-skills-2026-08-26.md`。
-- `doing/.env` 违规已消解（2026-09-19 复查）：`doing/` 当前只含 `paper-deep-analyse/`，磁盘与 git 历史中都没有 `.env`；`git log --all --name-only` 显示本仓库从未提交过 `.env`，仓库内仅有上游 Skill 自带的 `.env.example`。当时记录的 7 个「与上游 HEAD 字节相同」的 Skill 结论保留在 [docs/others-skills-version-check-2026-08-26.md](docs/others-skills-version-check-2026-08-26.md)。`ppt-master` 入库 commit 重核已完成（已修正为 `4e57f2f7`，2026-03-20）。
-- 2026-08-26 已完成 `ppt-master` v5.0.0 架构级同步（1740 文件 / +207k -37k 行），下游调用方需按 routing.md + profiles/* 重新对照流程；v2 时代的 8 个 workflows（create-brand/customize-animations/generate-audio/live-preview/resume-execute/topic-research/verify-charts/visual-review）在 v5 中被路由表替代，调用方式变化。
+- ResearchVault 遗留：MPSI 的机翻版附件需从 arXiv 补回英文原版后才能做正式全文归档。
+- git 历史里仍保留此前追踪的他人 Skill 本体（`f462df8` 之前）。要缩小仓库体积需要改写历史，须另行确认后再做。
+- 本地有两个已完全并入 master 的分支 `chore/check-others-skills-versions`、`chore/workspace-bootstrap-skill`，可用 `git branch -d` 清理。

@@ -6,7 +6,7 @@
 
 - 文件名格式：`<event-kind>-<topic>-<YYYY-MM-DD>.md`，其中 `<event-kind>` 在以下枚举中：
   - `sync` — 跨设备/会话的状态或文件同步（如 `AGENTS.md` 同步、prompt 模板同步）
-  - `version-check` — 上游版本比对（`other-Skills/` 与上游 HEAD）
+  - `version-check` — 上游版本比对（安装目录 `other-Skills/` 与上游 HEAD）
   - `source-verify` — 外部 Skill/MCP 来源核验（URL、License、作者、commit 是否真实）
   - `plan` — 长期计划、迁移方案、版本升级路线
   - `decision` — 重大设计决策（与 `decisions/<topic>.md` 类似，但属于仓库级而非 Skill 级）
@@ -19,9 +19,10 @@
 
 ## 与根目录 Readme.md 的关系
 
-- 根 `Readme.md` 的「外部来源刷新记录」表只列**外部 Skill/MCP 入库**事件（含拉取 commit）。
+- 根 `Readme.md` 的「外部来源刷新记录」表只列**外部 Skill/MCP 入库与安装目录更新**事件（含拉取 commit）。
 - 「后续待办」列表只列**当前活跃的待办**与**关键决策指针**。
 - `docs/` 内的文件提供**完整证据**与背景，是上面两表的展开版。
+- 2026-12-13 之前的记录描述的是旧结构（他人 Skill 剥离后入库 `other-Skills/`、深度改造的留在原处）。读这些记录时按对照表换算路径：现在的 `other-Skills/` 是不追踪的安装目录，ResearchVault 系列与 `autoresearch` 已迁到 `my-Skills/`。记录本身不改写，见 [decision-install-dir-2026-12-13.md](decision-install-dir-2026-12-13.md)。
 
 ## 索引
 
@@ -36,3 +37,5 @@
 | [sync-harness-installs-2026-10-02.md](sync-harness-installs-2026-10-02.md) | sync | 2026-10-02 | 本机（`C:\Users\funnyWang\`、仓库 `D:\SkillsStorege\`）四端 AGENTS.md 同步到 `88bd01e` 协议精简版：ZCode / Codex / Claude 三处旧版覆盖 + **MiniMaxCode（`~/.minimax`）首次纳入**（新建 `AGENTS.md`）；四处 md5 与母本一致（`779607dc`）。注明本机与 2026-09-19 那台机器拓扑结论不互适用，MiniMaxCode 是否读取该路径未验证。 |
 | [source-verify-anatomy-2026-11-14.md](source-verify-anatomy-2026-11-14.md) | source-verify | 2026-11-14 | `wheresryan22/anatomy` 来源核验通过（MIT、27,205 stars、HEAD `1482e84`、仓库根即真实 Skill）；整仓 27.6 MB 中 25.7 MB 是上游已提交的构建产物 `.html`/`.pdf`（由 `build.mjs`、`scripts/print.mjs` 可再生，重建结果与上游提交逐字节一致），剥离后入库 132 文件 / 1.9 MB（逐文件 SHA-256 132/132 一致）；上游测试 270 项 262 通过、8 项失败全部归因于本机缺 `typescript`/`esbuild` 与 Windows 上 Chrome 启动竞态。 |
 | [sync-harness-installs-2026-11-14.md](sync-harness-installs-2026-11-14.md) | sync | 2026-11-14 | `anatomy` 以 junction 挂载到 ZCode / ChatGPT-Codex / MiniMax Code 三个 skills 目录（三处逐一验证 `SKILL.md` 可读、33,589 B）；`~/.minimax/skills/` 此前为空，本次为其首个 Skill；根 `Readme.md` 的安装拓扑小节按本机 `C:\Users\funnyWang\` 事实改写。 |
+| [decision-install-dir-2026-12-13.md](decision-install-dir-2026-12-13.md) | decision | 2026-12-13 | 仓库按 git 追踪拆成两类：`other-Skills/` 成为不追踪的安装目录（14,378 个文件离开索引），带本地化改动的 8 个 Skill（ResearchVault 系列、`autoresearch`）迁入 `my-Skills/`，`~/.zcode/skills/` 下 7 个 junction 重指；记录决策依据（12 处链接、换行符与 `checkout-index` 的坑）与验证结果。 |
+| [sync-install-dir-2026-12-13.md](sync-install-dir-2026-12-13.md) | sync | 2026-12-13 | 安装目录首次落地：14 个现有条目更新为上游完整版（`ppt-master` 5.0.0 → 6.11.0），新增 13 个，逐文件哈希校验 27/27 通过；图片 14 个 skill 的约束评估（装 8、换 1、不装 5）、去重结果（`grilling` 来源确认为 mattpocock/skills）与 13 个上游的 HEAD 核验。 |
