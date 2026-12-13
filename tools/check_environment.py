@@ -42,7 +42,7 @@ def main() -> int:
     report("PASS" if archive and archive.is_dir() else "WARN", "MinerU archive_root", str(archive) if archive else "not configured; pass --output to the runner")
     report("PASS" if shutil.which("rg") else "WARN", "ripgrep", shutil.which("rg") or "not found; built-in retrieval instructions remain usable")
     repo = Path(__file__).resolve().parents[1]
-    for relative in ("other-Skills/research-vault-knowledge-maintainer/scripts/validate_research_vault_knowledge.py", "tools/validate_research_vault_literature_links.py", "tools/run_mineru_production.py"):
+    for relative in ("my-Skills/research-vault-knowledge-maintainer/scripts/validate_research_vault_knowledge.py", "tools/validate_research_vault_literature_links.py", "tools/run_mineru_production.py"):
         path = repo / relative
         report("PASS" if path.is_file() else "FAIL", f"required tool {relative}", "present" if path.is_file() else "missing")
     report("PASS", "Python packages", "all bundled diagnostics use the Python standard library")
