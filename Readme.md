@@ -34,7 +34,7 @@ other-MCPs/
   slepp-ssh-mcp/
 other-Skills/                # 安装目录：不追踪，只有 README.md 例外
   README.md
-  <27 个他人 Skill 的完整副本，见下方登记表>
+  <29 个他人 Skill 的完整副本，见下方登记表>
 templates/                   # ResearchVault 共享模板
 tools/                       # ResearchVault 共享 Python 工具 + install_skill.py
 config.example.toml          # ResearchVault 本地配置样例
@@ -163,7 +163,9 @@ docs/                        # 仓库级变更与同步记录，索引见 docs/R
 
 下载方式里 `install` 是 `python tools/install_skill.py` 的简写，例如 `install wheresryan22/anatomy` 即 `python tools/install_skill.py wheresryan22/anatomy`。要钉住某个版本加 `--ref <tag或commit>`。
 
-### 已安装（27 个，2026-12-13）
+### 已安装（29 个，2026-12-14）
+
+登记表是库内已收录的他人 Skill 全集；每台机器的安装目录里实际有哪些条目，以该机器的安装目录为准。
 
 写作与研究
 
@@ -185,6 +187,8 @@ docs/                        # 仓库级变更与同步记录，索引见 docs/R
 | `web-design-engineer` | [garden-skills/web-design-engineer](https://github.com/ConardLi/garden-skills/tree/9830193567905aa7102716c6b38c0702949c974d/skills/web-design-engineer) | 生成高质量网页、仪表盘、原型、交互演示和数据可视化。 | `install ConardLi/garden-skills --path skills/web-design-engineer` | v1.3.1 · `9830193` |
 | `gpt-image-2` | [garden-skills/gpt-image-2](https://github.com/ConardLi/garden-skills/tree/9830193567905aa7102716c6b38c0702949c974d/skills/gpt-image-2) | 面向 GPT Image 2 的图像生成/编辑提示与本地调用工作流； Garden 本地模式、托管宿主原生生图、纯提示词三种运行环境。 | `install ConardLi/garden-skills --path skills/gpt-image-2` | v1.0.5 · `9830193` |
 | `beautiful-article` | [garden-skills/beautiful-article](https://github.com/ConardLi/garden-skills/tree/9830193567905aa7102716c6b38c0702949c974d/skills/beautiful-article) | 把 URL/PDF/DOCX/Markdown/纯文本素材编辑设计成可离线分享的单文件 HTML 网页文章。流程含多次确认，适合长文网页化。 | `install ConardLi/garden-skills --path skills/beautiful-article` | v0.1.1 · `9830193` |
+| `diagram-design` | [diagram-design/skills/diagram-design](https://github.com/cathrynlavery/diagram-design/tree/049fc8b58d4063bf6727c540805edfcf9fe1ad44/skills/diagram-design) | 编辑级图表设计：45 类图（架构/架构增量/流程/时序/状态机/ER/时间线/泳道/象限/雷达/树图/热力/桑基/鱼骨/Wardley/组织结构/用户旅程/DB schema 等），输出自包含 HTML+SVG，支持品牌样式定制、`.drawio`/Mermaid/`.excalidraw`/PlantUML 导入与 PNG/SVG 导出。 | `install cathrynlavery/diagram-design --path skills/diagram-design` | `049fc8b` · 2026-12-13 |
+| `lieflat-charts` | [lieflat-charts](https://github.com/larashero3-dotcom/lieflat-charts/tree/4b4e75bde11cbef44263de769f3705db54bbb277) | 模板驱动的数据可视化（默认）、HTML/PDF 演示与整页 HTML 报告三模式生成；Lupi/Glance/Basics/Maps/Interactive 图库 + Mono 保底与三套彩色预设，中英双语报告模板。**仅非商业许可**。 | `install larashero3-dotcom/lieflat-charts` | `4b4e75b` · 2026-11-12 |
 
 演示与视频
 
@@ -229,11 +233,13 @@ docs/                        # 仓库级变更与同步记录，索引见 docs/R
 - **anatomy** 零依赖，只用 Node 内置模块，要求 Node ≥ 20.10；自检与导 PDF 用到 Chrome/Chromium。完整副本含上游提交的示例页面与 PDF。
 - **video-shotcraft** 上游有一个符号链接 `workbench/demosrc`，Windows 上存成了含目标路径的普通文件（与 git 在未开启符号链接时的行为一致）。依赖 Node/Remotion/浏览器，音频授权见 `assets/audio/ATTRIBUTION.md`。
 - **ppt-master** 体量最大（13,103 个文件）。v5 起是路由式架构：`SKILL.md` 只做入口，主流程在 `workflows/routing.md`，`scripts/attribution_guard.py` 是硬门禁。
+- **diagram-design** 首次生成会先过 style guide onboarding gate（建立品牌样式档），属设计行为；导入/导出脚本依赖本机 Python。
+- **lieflat-charts** 是 PolyForm Noncommercial 1.0.0（仅非商业），商用需先获授权；纯 SVG 图可离线，用 Chart.js/ECharts/在线字体的图需联网（CDN）。
 - **pstack** 的 skill 都带 `disable-model-invocation: true`，只在显式调用时运行，并围绕 Cursor 的多模型工作流设计；在其他 harness 里用到多模型步骤时按可用的模型自行替代。
 
 ### 来源说明
 
-stars 数为 2026-12-13 GitHub API 返回值。官方安装命令摘自各上游 README，本仓库没有逐一执行；本仓库实际使用并验证过的是上表的 `install` 命令。
+stars 数取自 2026-12-13 与 2026-12-14 的 GitHub API 返回值。官方安装命令摘自各上游 README，本仓库没有逐一执行；本仓库实际使用并验证过的是上表的 `install` 命令。
 
 | 上游 | 许可 | 规模 | 官方安装命令 | 说明 |
 |---|---|---|---|---|
@@ -246,6 +252,8 @@ stars 数为 2026-12-13 GitHub API 返回值。官方安装命令摘自各上游
 | [wheresryan22/anatomy](https://github.com/wheresryan22/anatomy) | MIT | 31.3k stars | — | 仓库根即 Skill。 |
 | [elvarofficial/teardown](https://github.com/elvarofficial/teardown) | MIT | 5.1k stars | `npx skills add elvarofficial/teardown -g -a claude-code` | 仓库根即 Skill；运行时、逐帧捕获、音效引擎与评审规则来自 [whaleyxbt/claude-motion](https://github.com/whaleyxbt/claude-motion)（MIT）。 |
 | [white0dew/XiaohongshuSkills](https://github.com/white0dew/XiaohongshuSkills) | MIT | 3.7k stars | — | 仓库根即 Skill；`SKILL.md` 里 `metadata.source=Angiin/Post-to-xhs`，与仓库名不一致，以 GitHub 仓库为准。 |
+| [cathrynlavery/diagram-design](https://github.com/cathrynlavery/diagram-design) | MIT | 81.9k stars（2026-12-14） | — | 真实 Skill 在 `skills/diagram-design/` 子目录；官网 <https://diagramdesign.dev>。 |
+| [larashero3-dotcom/lieflat-charts](https://github.com/larashero3-dotcom/lieflat-charts) | **PolyForm Noncommercial 1.0.0**（仅非商业） | 7.1k stars（2026-12-14） | — | 仓库根即 Skill；moxt.ai 出品（作者署名「躺在废墟里」）。 |
 
 ### 评估后未安装
 
