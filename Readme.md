@@ -194,7 +194,7 @@ docs/                        # 仓库级变更与同步记录，索引见 docs/R
 
 | 名字 | 链接 | 功能 | 下载方式 | 已装 |
 |---|---|---|---|---|
-| `ppt-master` | [ppt-master/skills/ppt-master](https://github.com/hugohe3/ppt-master/tree/0bb7e2ca8849a483126c0900da855df4a62e9517/skills/ppt-master) | 多角色协作式 PPT 生成系统：把 PDF/DOCX/URL/Markdown 转为 SVG 页面并导出 PPTX，支持品牌/样式/版式工作区与原生 PPTX 模板填充。 | `install hugohe3/ppt-master --path skills/ppt-master` | v6.11.0 · `0bb7e2c` |
+| `ppt-master` | [ppt-master/skills/ppt-master](https://github.com/hugohe3/ppt-master/tree/b2b44dfd7e3b2ac1b62cd722aec4236e9d4b8e4c/skills/ppt-master) | 多角色协作式 PPT 生成系统：把 PDF/DOCX/URL/Markdown 转为可编辑 PPTX，支持页面视觉重建、品牌/样式/版式工作区、原生 PPTX 模板填充与成品增强，可加旁白/动画并输出自述视频。 | `install hugohe3/ppt-master --path skills/ppt-master` | v8.3.0 · `b2b44df` |
 | `web-video-presentation` | [garden-skills/web-video-presentation](https://github.com/ConardLi/garden-skills/tree/9830193567905aa7102716c6b38c0702949c974d/skills/web-video-presentation) | 把文章/口播稿做成点击驱动的 16:9 网页演示，可选合成口播音频，适合录屏视频。 | `install ConardLi/garden-skills --path skills/web-video-presentation` | v1.2.3 · `9830193` |
 | `motion-showreel` | [garden-skills/motion-showreel](https://github.com/ConardLi/garden-skills/tree/9830193567905aa7102716c6b38c0702949c974d/skills/motion-showreel) | 用代码制作图形、文字或界面动画视频，输出 MP4 和可编辑源码，最长 20 分钟；支持 TTS 口播（含 MiniMax）。适合动效作品集、片头、动态排版、讲解视频。 | `install ConardLi/garden-skills --path skills/motion-showreel` | v0.2.1 · `9830193` |
 | `video-shotcraft` | [Vincentwei1021/video-shotcraft](https://github.com/Vincentwei1021/video-shotcraft/tree/904cc60a5948149c203b9368ac9e162433e880f4) | 用镜头配方卡、Remotion、真实页面截图、2.5D 运镜和卡点音频制作电影感产品/宣传视频。 | `install Vincentwei1021/video-shotcraft` | `904cc60` · 2026-12-12 |
@@ -232,14 +232,14 @@ docs/                        # 仓库级变更与同步记录，索引见 docs/R
 - **teardown** 首次使用需在条目里执行 `npm install && npx playwright install chromium`（Node ≥ 20）；录视频需 `ffmpeg`，配乐需 Python 3。更新条目后要重跑 `npm install`。
 - **anatomy** 零依赖，只用 Node 内置模块，要求 Node ≥ 20.10；自检与导 PDF 用到 Chrome/Chromium。完整副本含上游提交的示例页面与 PDF。
 - **video-shotcraft** 上游有一个符号链接 `workbench/demosrc`，Windows 上存成了含目标路径的普通文件（与 git 在未开启符号链接时的行为一致）。依赖 Node/Remotion/浏览器，音频授权见 `assets/audio/ATTRIBUTION.md`。
-- **ppt-master** 体量最大（13,103 个文件）。v5 起是路由式架构：`SKILL.md` 只做入口，主流程在 `workflows/routing.md`，`scripts/attribution_guard.py` 是硬门禁。
+- **ppt-master** 体量最大（13,263 个文件 / 43.6 MB，v8.3.0）。v5 起是路由式架构：`SKILL.md` 只做入口，主流程在 `workflows/routing.md`，`scripts/attribution_guard.py` 是硬门禁。
 - **diagram-design** 首次生成会先过 style guide onboarding gate（建立品牌样式档），属设计行为；导入/导出脚本依赖本机 Python。
 - **lieflat-charts** 是 PolyForm Noncommercial 1.0.0（仅非商业），商用需先获授权；纯 SVG 图可离线，用 Chart.js/ECharts/在线字体的图需联网（CDN）。
 - **pstack** 的 skill 都带 `disable-model-invocation: true`，只在显式调用时运行，并围绕 Cursor 的多模型工作流设计；在其他 harness 里用到多模型步骤时按可用的模型自行替代。
 
 ### 来源说明
 
-stars 数取自 2026-12-13 与 2026-12-14 的 GitHub API 返回值。官方安装命令摘自各上游 README，本仓库没有逐一执行；本仓库实际使用并验证过的是上表的 `install` 命令。
+stars 数取自 2026-12-13 至 2026-12-28 的 GitHub API 返回值。官方安装命令摘自各上游 README，本仓库没有逐一执行；本仓库实际使用并验证过的是上表的 `install` 命令。
 
 | 上游 | 许可 | 规模 | 官方安装命令 | 说明 |
 |---|---|---|---|---|
@@ -247,7 +247,7 @@ stars 数取自 2026-12-13 与 2026-12-14 的 GitHub API 返回值。官方安�
 | [cursor/plugins](https://github.com/cursor/plugins) 的 [pstack](https://github.com/cursor/plugins/tree/main/pstack) | MIT（Lauren Tan） | 整仓 23.7k stars；pstack 0.15.51，60 个 skill | Cursor：`/add-plugin pstack`；Claude Code：`/plugin marketplace add cursor/plugins` 后 `/plugin install pstack@cursor-plugins` | 以 `/poteto-mode` 为入口的整套工程流程，偏 Cursor 与多模型评审。 |
 | [ConardLi/garden-skills](https://github.com/ConardLi/garden-skills) | MIT | 16.6k stars，7 个 skill | `npx skills add ConardLi/garden-skills [-s <skill>] [-a <agent>]` | 全部 7 个都已安装。 |
 | [KKKKhazix/khazix-skills](https://github.com/KKKKhazix/khazix-skills) | MIT | 23.7k stars，7 个 skill | Claude Code：`/plugin marketplace add KKKKhazix/khazix-skills` 后 `/plugin install khazix-skills@khazix-skills` | 装了 5 个，另 2 个见「评估后未安装」。 |
-| [hugohe3/ppt-master](https://github.com/hugohe3/ppt-master) | MIT | 84.2k stars | — | 真实 Skill 在 `skills/ppt-master/` 子目录。 |
+| [hugohe3/ppt-master](https://github.com/hugohe3/ppt-master) | MIT | 87.3k stars（2026-12-28） | — | 真实 Skill 在 `skills/ppt-master/` 子目录。 |
 | [Vincentwei1021/video-shotcraft](https://github.com/Vincentwei1021/video-shotcraft) | Apache-2.0 | 26.7k stars | `npx skills add Vincentwei1021/video-shotcraft` | 仓库根即 Skill。 |
 | [wheresryan22/anatomy](https://github.com/wheresryan22/anatomy) | MIT | 31.3k stars | — | 仓库根即 Skill。 |
 | [elvarofficial/teardown](https://github.com/elvarofficial/teardown) | MIT | 5.1k stars | `npx skills add elvarofficial/teardown -g -a claude-code` | 仓库根即 Skill；运行时、逐帧捕获、音效引擎与评审规则来自 [whaleyxbt/claude-motion](https://github.com/whaleyxbt/claude-motion)（MIT）。 |
@@ -324,6 +324,7 @@ MCP 本体继续按 [AGENTS.md](AGENTS.md) 的「他人 MCP 下载规则」追�
 | 2026-11-14 | [wheresryan22/anatomy](https://github.com/wheresryan22/anatomy) | `1482e84` | `anatomy` 首次入库（当时剥离了示例构建产物） |
 | 2026-12-13 | 见下方各来源 | 见「已安装」表 | **改用安装目录模式**：`other-Skills/` 取消追踪；14 个现有条目更新为上游完整版并补全此前剥离的文件；新增 13 个。明细见 [docs/sync-install-dir-2026-12-13.md](docs/sync-install-dir-2026-12-13.md)。 |
 | 2026-12-13 | [slepp/ssh-mcp](https://github.com/slepp/ssh-mcp)；MIT | `37381dd`（2026-10-15，main，未发版） | `slepp-ssh-mcp` 更新：运行时只改了一处 schema 关键字（`oneOf` → `anyOf`），新增测试依赖组与 5 个用例。`extra_ssh_args` 的 `-F`/`-S` 绕过复测仍未修。见 [docs/version-check-slepp-ssh-mcp-2026-12-13.md](docs/version-check-slepp-ssh-mcp-2026-12-13.md)。 |
+| 2026-12-28 | [hugohe3/ppt-master](https://github.com/hugohe3/ppt-master) | `b2b44df`（HEAD，v8.3.0，2026-12-28） | `ppt-master` 本机从 5.0.0 更新到 v8.3.0（13,263 文件 / 43.6 MB）；`install_skill.py` 走 7890 代理下载，逐文件校验 13,263/13,263 blob SHA 一致；Codex 实体副本同步并复核。 |
 
 2026-12-13 安装目录的逐项变化：
 
